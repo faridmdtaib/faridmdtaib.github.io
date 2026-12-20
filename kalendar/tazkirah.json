@@ -1,36 +1,36 @@
 {
- "date": "2000-01-01",
+ "date": "2026-12-20",
+ "generated": "2026-12-20T21:25+08:00",
  "verses": {
-  "subuh": {
-   "ar": "وَأَقِمِ الصَّلَاةَ لِذِكْرِي",
-   "ms": "Dirikanlah solat untuk mengingati-Ku.",
-   "en": "Establish prayer for My remembrance.",
-   "ref": "Taha · 20:14"
-  },
-  "zohor": {
-   "ar": "حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ",
-   "ms": "Peliharalah segala solat, dan solat yang pertengahan.",
-   "en": "Guard the prayers, and the middle prayer.",
-   "ref": "al-Baqarah · 2:238"
-  },
   "asar": {
-   "ar": "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا",
-   "ms": "Sesungguhnya solat itu kewajipan yang ditentukan waktunya atas orang-orang beriman.",
-   "en": "Prayer is a duty upon the believers at set times.",
-   "ref": "an-Nisa’ · 4:103"
-  },
-  "maghrib": {
-   "ar": "فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ",
-   "ms": "Maka bertasbihlah kepada Allah pada waktu petang dan waktu pagi.",
-   "en": "So glorify Allah in the evening and in the morning.",
-   "ref": "ar-Rum · 30:17"
+   "ar": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّٰبِرِينَ",
+   "en": "O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient.",
+   "ms": "Wahai sekalian orang-orang yang beriman! Mintalah pertolongan (untuk menghadapi susah payah dalam menyempurnakan sesuatu perintah Tuhan) dengan bersabar dan dengan (mengerjakan) sembahyang; kerana sesungguhnya Allah menyertai (menolong) orang-orang yang sabar",
+   "ref": "Al-Baqara · 2:153"
   },
   "isyak": {
-   "ar": "وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ",
-   "ms": "Mohonlah pertolongan dengan sabar dan solat.",
-   "en": "Seek help through patience and prayer.",
-   "ref": "al-Baqarah · 2:45"
+   "ar": "وَمِنْهُم مَّن يَقُولُ رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةًۭ وَفِى ٱلْءَاخِرَةِ حَسَنَةًۭ وَقِنَا عَذَابَ ٱلنَّارِ",
+   "en": "But among them is he who says, \"Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire.\"",
+   "ms": "Dan di antara mereka pula ada yang (berdoa dengan) berkata: \"Wahai Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami dari azab neraka\".",
+   "ref": "Al-Baqara · 2:201"
+  },
+  "maghrib": {
+   "ar": "وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا۟ لِى وَلْيُؤْمِنُوا۟ بِى لَعَلَّهُمْ يَرْشُدُونَ",
+   "en": "And when My servants ask you, [O Muhammad], concerning Me - indeed I am near. I respond to the invocation of the supplicant when he calls upon Me. So let them respond to Me [by obedience] and believe in Me that they may be [rightly] guided.",
+   "ms": "Dan apabila hamba-hambaKu bertanya kepadamu mengenai Aku maka (beritahu kepada mereka): sesungguhnya Aku (Allah) sentiasa hampir (kepada mereka); Aku perkenankan permohonan orang yang berdoa apabila ia berdoa kepadaKu. Maka hendaklah mereka menyahut seruanku (dengan mematuhi perintahKu), dan hendaklah mereka beriman kepadaKu supaya mereka menjadi baik serta betul.",
+   "ref": "Al-Baqara · 2:186"
+  },
+  "subuh": {
+   "ar": "وَٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ وَإِنَّهَا لَكَبِيرَةٌ إِلَّا عَلَى ٱلْخَٰشِعِينَ",
+   "en": "And seek help through patience and prayer, and indeed, it is difficult except for the humbly submissive [to Allah]",
+   "ms": "Dan mintalah pertolongan (kepada Allah) dengan jalan sabar dan mengerjakan sembahyang; dan sesungguhnya sembahyang itu amatlah berat kecuali kepada orang-orang yang khusyuk;",
+   "ref": "Al-Baqara · 2:45"
+  },
+  "zohor": {
+   "ar": "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ",
+   "en": "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
+   "ms": "Oleh itu ingatlah kamu kepadaKu (dengan mematuhi hukum dan undang-undangKu), supaya Aku membalas kamu dengan kebaikan; dan bersyukurlah kamu kepadaKu dan janganlah kamu kufur (akan nikmatKu).",
+   "ref": "Al-Baqara · 2:152"
   }
- },
- "generated": "2026-12-20T21:30+08:00"
+ }
 }
