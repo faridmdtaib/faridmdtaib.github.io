@@ -1,0 +1,145 @@
+{
+ "generated": "2026-12-20T21:30+08:00",
+ "years": {
+  "2026": {
+   "rows": [
+    [
+     "2026-12-04",
+     "2026-12-31",
+     "Cuti Akhir Persekolahan 2026",
+     "A"
+    ],
+    [
+     "2026-12-05",
+     "2026-12-31",
+     "Cuti Akhir Persekolahan 2026",
+     "B"
+    ]
+   ],
+   "source": "Kalendar Akademik KPM (disemak manual)",
+   "by": "manual",
+   "added": "2026-12-20"
+  },
+  "2027": {
+   "rows": [
+    [
+     "2027-02-08",
+     "2027-02-11",
+     "Cuti Tambahan KPM (Tahun Baharu Cina)",
+     "KTN,TRG"
+    ],
+    [
+     "2027-02-09",
+     "2027-02-11",
+     "Cuti Tambahan KPM (Tahun Baharu Cina)",
+     "KDH"
+    ],
+    [
+     "2027-02-05",
+     "2027-02-12",
+     "Cuti Tambahan KPM (Tahun Baharu Cina)",
+     "B"
+    ],
+    [
+     "2027-03-05",
+     "2027-03-13",
+     "Cuti Penggal 1",
+     "A"
+    ],
+    [
+     "2027-03-14",
+     "2027-03-14",
+     "Cuti Tambahan KPM (Aidilfitri)",
+     "A"
+    ],
+    [
+     "2027-03-06",
+     "2027-03-14",
+     "Cuti Penggal 1",
+     "B"
+    ],
+    [
+     "2027-05-17",
+     "2027-05-19",
+     "Cuti Tambahan KPM (Aidiladha)",
+     "KTN,TRG"
+    ],
+    [
+     "2027-05-16",
+     "2027-05-19",
+     "Cuti Tambahan KPM (Aidiladha)",
+     "KDH"
+    ],
+    [
+     "2027-05-18",
+     "2027-05-19",
+     "Cuti Tambahan KPM (Aidiladha)",
+     "B"
+    ],
+    [
+     "2027-05-21",
+     "2027-05-21",
+     "Cuti Tambahan KPM (Wesak)",
+     "B"
+    ],
+    [
+     "2027-05-21",
+     "2027-06-05",
+     "Cuti Pertengahan Tahun",
+     "A"
+    ],
+    [
+     "2027-05-22",
+     "2027-06-06",
+     "Cuti Pertengahan Tahun",
+     "B"
+    ],
+    [
+     "2027-08-27",
+     "2027-09-04",
+     "Cuti Penggal 2",
+     "A"
+    ],
+    [
+     "2027-08-28",
+     "2027-09-05",
+     "Cuti Penggal 2",
+     "B"
+    ],
+    [
+     "2027-10-27",
+     "2027-10-27",
+     "Cuti Tambahan KPM (Deepavali)",
+     "A"
+    ],
+    [
+     "2027-10-27",
+     "2027-10-29",
+     "Cuti Tambahan KPM (Deepavali)",
+     "JHR,MLK,NSN,PHG,PRK,PLS,PNG,SBH,SGR,KUL,PJY,LBN"
+    ],
+    [
+     "2027-10-28",
+     "2027-10-28",
+     "Cuti Tambahan KPM (Deepavali)",
+     "SWK"
+    ],
+    [
+     "2027-12-03",
+     "2027-12-31",
+     "Cuti Akhir Persekolahan 2027",
+     "A"
+    ],
+    [
+     "2027-12-04",
+     "2027-12-31",
+     "Cuti Akhir Persekolahan 2027",
+     "B"
+    ]
+   ],
+   "source": "Kalendar Akademik KPM (disemak manual)",
+   "by": "manual",
+   "added": "2026-12-20"
+  }
+ }
+}

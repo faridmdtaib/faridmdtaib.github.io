@@ -477,7 +477,7 @@ srcApi:z=>`Sumber rasmi: JAKIM e-Solat (${z})`,srcCalc:z=>`Kiraan kaedah JAKIM (
 grp:g=>"Kumpulan "+g,nextPH:"Cuti umum seterusnya",nextSC:"Cuti sekolah seterusnya",nextIs:"Perayaan / hari Islam seterusnya",stat:"Status sekolah hari ini",
 inN:n=>n===0?"Hari ini":n===1?"Esok":"Lagi "+n+" hari",ongoing:"Sedang berlangsung",done:"Selesai",dur:n=>n+" hari",
 stHol:"🏖️ Cuti sekolah",stPH:"🎉 Cuti umum",stWk:"🛋️ Hujung minggu",stSch:"🎒 Hari persekolahan",
-openCal:"Buka Kalendar",month:"Bulan",year:"Tahun",ph:"Cuti umum",sc:"Cuti sekolah",wk:"Hujung minggu",fs:"Jumaat & Sabtu",ss:"Sabtu & Ahad",range:"Data cuti hanya untuk Dis 2026 – Dis 2027.",
+openCal:"Buka Kalendar",month:"Bulan",year:"Tahun",ph:"Cuti umum",sc:"Cuti sekolah",wk:"Hujung minggu",fs:"Jumaat & Sabtu",ss:"Sabtu & Ahad",range:"Data cuti belum tersedia untuk tempoh ini.",
 addEv:"＋ Acara",noHol:"Bukan hari cuti.",est:"anggaran",allDay:"Sepanjang hari",
 agT:"Agenda saya",agEmpty:"Tiada acara lagi. Tekan ＋ Acara untuk tambah.",phT:"Cuti Umum",scT:"Sekolah KPM",scOpen:"Sesi 2027 bermula 4 Januari 2027",
 set:"Tetapan",state:"Negeri",zone:"Zon waktu solat JAKIM",gps:"📍 Kesan zon terdekat (GPS)",gpsNote:"GPS hanya digunakan selepas anda beri kebenaran.",gpsing:"Mengesan lokasi…",gpsFail:"Lokasi tak dapat dikesan di sini. Sila pilih negeri dan zon secara manual.",gpsOk:(s,z)=>`Dikesan: ${s} · ${z}`,
@@ -486,11 +486,11 @@ newEv:"Acara baharu",editEv:"Ubah acara",title:"Tajuk",desc:"Keterangan",start:"
 cats:["Peribadi","Kerja","Keluarga","Perjalanan","Kesihatan","Lain-lain"],reps:["Tiada","Harian","Mingguan","Bulanan","Tahunan"],rems:["Tiada","Pada masa acara","15 minit sebelum","1 jam sebelum","1 hari sebelum"],
 saved:"Acara disimpan",deleted:"Acara dipadam",nowPray:p=>`Telah masuk waktu ${p}`,soonPray:(p,m)=>`${m} minit lagi masuk waktu ${p}`,evRem:t=>`Peringatan: ${t}`,
 sr:"Cari",srNone:"Tiada padanan.",
-vK:"Tazkirah waktu solat",
-khK:"Khutbah Jumaat",khN:"Ringkasan khutbah JAKIM (Wilayah Persekutuan). Negeri lain mungkin membaca khutbah berbeza; sila rujuk jabatan agama negeri atau masjid setempat.",khPdf:"Teks penuh ↗",
+vK:"Tazkirah waktu solat",vAfter:p=>"Renungan selepas "+p,
+khK:"Khutbah Jumaat",khN:"Ringkasan khutbah JAKIM (Wilayah Persekutuan). Negeri lain mungkin membaca khutbah berbeza; sila rujuk jabatan agama negeri atau masjid setempat.",khPdf:"Teks penuh ↗",khWait:"Ringkasan khutbah ini sedang disediakan. Sementara itu, baca teks penuh melalui pautan di bawah.",
 qK:"Arah Kiblat",qFromN:"dari Utara, ikut arah jam",qDist:km=>`≈ ${km.toLocaleString("ms-MY")} km ke Kaabah`,qSrcG:"lokasi GPS",qSrcZ:z=>`pusat zon ${z}`,
 qHowStatic:"Halakan U ke arah Utara sebenar; ikon Kaabah tunjuk arah kiblat. Atau hidupkan kompas, letak telefon rata dan pusing sehingga Kaabah di bawah segi tiga.",qLive:"📱 Hidupkan kompas",qLiveOn:"📱 Kompas aktif",qNo:"Sensor kompas tak dapat diakses di sini (contohnya pratonton Claude atau komputer). Buka di telefon melalui pautan GitHub Pages.",qL:d=>`↺ Pusing ke kiri ${d}°`,qR:d=>`↻ Pusing ke kanan ${d}°`,qOk:"✓ Anda menghadap kiblat",qCal:"Jika arah tak stabil, gerakkan telefon dalam bentuk angka 8. Jauhkan dari magnet dan besi.",dirs:["Utara","Timur Laut","Timur","Tenggara","Selatan","Barat Daya","Barat","Barat Laut"],
-about:"Perihal & sumber data",aboutL:["Cuti umum: Hari Kelepasan Am 2027, Jabatan Perdana Menteri (kabinet.gov.my). Tarikh cuti Islam ialah anggaran, tertakluk kepada rukyah.","Cuti ganti dikira automatik mengikut hujung minggu negeri (Jumaat–Sabtu untuk Kelantan & Terengganu).","Cuti sekolah: Kalendar Akademik 2027 KPM. Kumpulan A: Kedah, Kelantan, Terengganu. Kumpulan B: negeri lain.","Waktu solat: JAKIM e-Solat melalui waktusolat.app bila boleh disambung; jika tidak, dikira dengan kaedah JAKIM (Subuh 18°, Isyak 18°). Dhuha = Syuruk + 28 minit.","Tarikh Hijrah ialah anggaran; laraskan dalam Tetapan jika berbeza dengan takwim JAKIM.","Acara peribadi disimpan dalam pelayar anda sahaja."]},
+about:"Perihal & sumber data",aboutL:["Cuti umum: senarai Hari Kelepasan Am JPM melalui perpustakaan python-holidays, dikemas kini automatik setiap hari. Tarikh bertanda anggaran tertakluk kepada pengumuman rasmi.","Cuti ganti dikira automatik mengikut hujung minggu negeri (Jumaat–Sabtu untuk Kelantan & Terengganu).","Cuti sekolah: Kalendar Akademik KPM. Tahun baharu dicari automatik (Gemini + Google Search) selepas KPM mengumumkannya. Kumpulan A: Kedah, Kelantan, Terengganu. Kumpulan B: negeri lain.","Khutbah: e-Khutbah JAKIM, disemak automatik setiap hari dan diringkaskan oleh Gemini (AI). Tazkirah: ayat al-Quran bertukar setiap hari (teks Uthmani, terjemahan Basmeih dan Sahih International melalui alquran.cloud).","Waktu solat: JAKIM e-Solat melalui waktusolat.app bila boleh disambung; jika tidak, dikira dengan kaedah JAKIM (Subuh 18°, Isyak 18°). Dhuha = Syuruk + 28 minit.","Tarikh Hijrah ialah anggaran; laraskan dalam Tetapan jika berbeza dengan takwim JAKIM.","Acara peribadi disimpan dalam pelayar anda sahaja."]},
 en:{months:["January","February","March","April","May","June","July","August","September","October","November","December"],days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],dow:["SUN","MON","TUE","WED","THU","FRI","SAT"],
 pr:{imsak:"Imsak",subuh:"Fajr",syuruk:"Sunrise",dhuha:"Dhuha",zohor:"Dhuhr",asar:"Asr",maghrib:"Maghrib",isyak:"Isha"},
 today:"Today",next:"NEXT PRAYER",left:"Time left",cur:"Current",tmr:"tomorrow",extra:"· = Extra (Imsak, Sunrise, Dhuha)",
@@ -498,7 +498,7 @@ srcApi:z=>`Official source: JAKIM e-Solat (${z})`,srcCalc:z=>`JAKIM method calcu
 grp:g=>"Group "+g,nextPH:"Next public holiday",nextSC:"Next school holiday",nextIs:"Next Islamic day",stat:"School status today",
 inN:n=>n===0?"Today":n===1?"Tomorrow":"In "+n+" days",ongoing:"Ongoing",done:"Done",dur:n=>n+" days",
 stHol:"🏖️ School holiday",stPH:"🎉 Public holiday",stWk:"🛋️ Weekend",stSch:"🎒 School day",
-openCal:"Open calendar",month:"Month",year:"Year",ph:"Public holiday",sc:"School holiday",wk:"Weekend",fs:"Fri & Sat",ss:"Sat & Sun",range:"Holiday data covers Dec 2026 – Dec 2027 only.",
+openCal:"Open calendar",month:"Month",year:"Year",ph:"Public holiday",sc:"School holiday",wk:"Weekend",fs:"Fri & Sat",ss:"Sat & Sun",range:"Holiday data is not available for this period yet.",
 addEv:"＋ Event",noHol:"Not a holiday.",est:"tentative",allDay:"All day",
 agT:"My agenda",agEmpty:"No events yet. Tap ＋ Event to add one.",phT:"Public holidays",scT:"MOE schools",scOpen:"The 2027 session starts on 4 January 2027",
 set:"Settings",state:"State",zone:"JAKIM prayer zone",gps:"📍 Detect nearest zone (GPS)",gpsNote:"GPS is only used after you allow it.",gpsing:"Detecting location…",gpsFail:"Location unavailable here. Please pick state and zone manually.",gpsOk:(s,z)=>`Detected: ${s} · ${z}`,
@@ -507,15 +507,26 @@ newEv:"New event",editEv:"Edit event",title:"Title",desc:"Description",start:"St
 cats:["Personal","Work","Family","Travel","Health","Other"],reps:["None","Daily","Weekly","Monthly","Yearly"],rems:["None","At event time","15 min before","1 hour before","1 day before"],
 saved:"Event saved",deleted:"Event deleted",nowPray:p=>`It is now time for ${p}`,soonPray:(p,m)=>`${p} in ${m} minutes`,evRem:t=>`Reminder: ${t}`,
 sr:"Search",srNone:"No matches.",
-vK:"Prayer-time reminder",
-khK:"Friday sermon",khN:"Summary of the JAKIM sermon (Federal Territories). Other states may read a different sermon; check your state religious department or local mosque.",khPdf:"Full text ↗",
+vK:"Prayer-time reminder",vAfter:p=>"Reflection after "+p,
+khK:"Friday sermon",khN:"Summary of the JAKIM sermon (Federal Territories). Other states may read a different sermon; check your state religious department or local mosque.",khPdf:"Full text ↗",khWait:"The summary for this sermon is being prepared. Meanwhile, read the full text via the links below.",
 qK:"Qibla direction",qFromN:"from North, clockwise",qDist:km=>`≈ ${km.toLocaleString("en-GB")} km to the Kaaba`,qSrcG:"GPS location",qSrcZ:z=>`centre of zone ${z}`,
 qHowStatic:"Point N to true North; the Kaaba icon shows the Qibla. Or turn on the compass, lay the phone flat and turn until the Kaaba is under the triangle.",qLive:"📱 Turn on compass",qLiveOn:"📱 Compass on",qNo:"The compass sensor is not available here (for example the Claude preview or a computer). Open it on your phone via the GitHub Pages link.",qL:d=>`↺ Turn left ${d}°`,qR:d=>`↻ Turn right ${d}°`,qOk:"✓ You are facing the Qibla",qCal:"If the direction jumps, move your phone in a figure 8. Keep away from magnets and metal.",dirs:["North","Northeast","East","Southeast","South","Southwest","West","Northwest"],
-about:"About & data sources",aboutL:["Public holidays: 2027 Public Holidays, Prime Minister's Department (kabinet.gov.my). Islamic dates are tentative, subject to moon sighting.","Replacement holidays follow each state's weekend (Fri–Sat for Kelantan & Terengganu).","School holidays: MOE 2027 Academic Calendar. Group A: Kedah, Kelantan, Terengganu. Group B: other states.","Prayer times: JAKIM e-Solat via waktusolat.app when reachable; otherwise calculated with the JAKIM method (Fajr 18°, Isha 18°). Dhuha = Sunrise + 28 minutes.","Hijri dates are approximate; adjust in Settings if they differ from the JAKIM calendar.","Personal events are stored only in your browser."]}};
+about:"About & data sources",aboutL:["Public holidays: official JPM list via the python-holidays library, updated automatically every day. Dates marked tentative depend on official announcements.","Replacement holidays follow each state's weekend (Fri–Sat for Kelantan & Terengganu).","School holidays: MOE Academic Calendar. New years are found automatically (Gemini + Google Search) once MOE announces them. Group A: Kedah, Kelantan, Terengganu. Group B: other states.","Sermon: JAKIM e-Khutbah, checked daily and summarised by Gemini (AI). Reflection: a Quran verse that changes daily (Uthmani text, Basmeih and Sahih International translations via alquran.cloud).","Prayer times: JAKIM e-Solat via waktusolat.app when reachable; otherwise calculated with the JAKIM method (Fajr 18°, Isha 18°). Dhuha = Sunrise + 28 minutes.","Hijri dates are approximate; adjust in Settings if they differ from the JAKIM calendar.","Personal events are stored only in your browser."]}};
 const CATC=["#3b6ef5","#0f9d8a","#e0662b","#8b5cf6","#e5484d","#6b7280"],REPK=["none","daily","weekly","monthly","yearly"],REMK=[-1,0,15,60,1440];
-const ISLAMIC=/Israk|Ramadan|Nuzul|Aidilfitri|Arafah|Aidiladha|Muharam|Maulidur/;
-const ICON=[[/Krismas|Christmas/,"🎄"],[/Tahun Baharu Cina/,"🧧"],[/Tahun Baharu/,"🎆"],[/Aidilfitri/,"🌙"],[/Aidiladha|Arafah/,"🐐"],[/Israk|Nuzul|Ramadan|Muharam|Maulidur/,"🕌"],[/Deepavali/,"🪔"],[/Wesak/,"🪷"],[/Thaipusam/,"🙏"],[/Kebangsaan|Malaysia|Kemerdekaan/,"🇲🇾"],[/Kaamatan|Gawai/,"🌾"],[/Pekerja/,"🛠️"],[/Keputeraan|Jadi|Pertabalan|Hol/,"👑"]];
+const ISLAMIC=/Israk|Ramadan|Nuzul|Aidilfitri|Puasa|Arafah|Aidiladha|Qurban|Haji|Muharam|Maulidur|Keputeraan Nabi/;
+const ICON=[[/Krismas|Christmas/,"🎄"],[/Tahun Baharu Cina/,"🧧"],[/Tahun Baharu/,"🎆"],[/Aidilfitri|Puasa/,"🌙"],[/Aidiladha|Arafah|Qurban|Haji/,"🐐"],[/Israk|Nuzul|Ramadan|Muharam|Maulidur|Nabi/,"🕌"],[/Deepavali/,"🪔"],[/Wesak/,"🪷"],[/Thaipusam/,"🙏"],[/Kebangsaan|Malaysia|Kemerdekaan/,"🇲🇾"],[/Kaamatan|Gawai/,"🌾"],[/Pekerja/,"🛠️"],[/Keputeraan|Jadi|Pertabalan|Hol/,"👑"]];
 const iconFor=n=>(ICON.find(([r])=>r.test(n))||[0,"🎉"])[1];
+// Data automatik (dikemas kini oleh GitHub Actions); jika tiada, guna data terbina dalam
+let EXT={};let DFROM=DATA_FROM,DTO=DATA_TO;
+const extHolYears=()=>new Set(EXT.hol&&EXT.hol.years?EXT.hol.years.map(String):[]);
+const extSchYears=()=>new Set(EXT.sch&&EXT.sch.years?Object.keys(EXT.sch.years):[]);
+const allSch=()=>{const ey=extSchYears();const r=SCH.filter(x=>!ey.has(x[0].slice(0,4)));if(EXT.sch&&EXT.sch.years)for(const y in EXT.sch.years)r.push(...EXT.sch.years[y].rows);return r};
+const KH=()=>EXT.kh&&EXT.kh.title?EXT.kh:KHUTBAH;
+async function loadExt(){const get=async f=>{try{const r=await fetch(f,{cache:"no-cache"});return r.ok?await r.json():null}catch(e){return null}};
+ const[hol,sch,kh,taz]=await Promise.all(["holidays.json","school.json","khutbah.json","tazkirah.json"].map(get));
+ EXT={hol,sch,kh,taz};
+ const ys=[...extHolYears()].map(Number).sort();if(ys.length){const a=ys[0]+"-01-01",b=ys[ys.length-1]+"-12-31";if(a<DFROM)DFROM=a;if(b>DTO)DTO=b}
+ clearCache();renderAll()}
 
 // ---------- util ----------
 const $=i=>document.getElementById(i);
@@ -550,16 +561,19 @@ const inSc=(spec,s)=>spec==="A"?GRP_A.includes(s):spec==="B"?!GRP_A.includes(s):
 const grpOf=s=>GRP_A.includes(s)?"A":"B";
 const cache={};
 function hols(s){if(cache["h"+s])return cache["h"+s];const m={},add=(k,o)=>(m[k]=m[k]||[]).push(o);
- HOL.forEach(h=>inSt(h[2],s)&&add(h[0],{n:h[1],t:!!h[3]}));
+ const ey=extHolYears();
+ HOL.forEach(h=>!ey.has(h[0].slice(0,4))&&inSt(h[2],s)&&add(h[0],{n:h[1],nm:h[1],t:!!h[3]}));
  const fs=FRISAT.includes(s),rest=d=>fs?d.getDay()===5||d.getDay()===6:d.getDay()===0||d.getDay()===6,trig=d=>fs?rest(d):d.getDay()===0;
- Object.keys(m).sort().forEach(k=>{const d=parse(k);if(!trig(d))return;let n=addD(d,1);while(rest(n)||m[ymd(n)])n=addD(n,1);add(ymd(n),{n:(S.lang==="ms"?"Cuti Ganti: ":"Replacement: ")+m[k][0].n,t:true,g:1})});
+ Object.keys(m).sort().forEach(k=>{const d=parse(k);if(!trig(d))return;let n=addD(d,1);while(rest(n)||m[ymd(n)])n=addD(n,1);add(ymd(n),{n:(S.lang==="ms"?"Cuti Ganti: ":"Replacement: ")+m[k][0].n,nm:m[k][0].nm,t:true,g:1})});
+ const ext=EXT.hol&&EXT.hol.states&&EXT.hol.states[s];
+ if(ext)ext.forEach(r=>add(r[0],{n:S.lang==="ms"?r[1]:r[2],nm:r[1],t:!!r[3],g:/^Cuti /.test(r[1])?1:0}));
  return cache["h"+s]=m}
 function school(s){if(cache["s"+s])return cache["s"+s];const m={};
- SCH.forEach(r=>{if(!inSc(r[3],s))return;for(let d=parse(r[0]);ymd(d)<=r[1];d=addD(d,1)){const k=ymd(d);(m[k]=m[k]||[]);if(!m[k].includes(r[2]))m[k].push(r[2])}});
+ allSch().forEach(r=>{if(!inSc(r[3],s))return;for(let d=parse(r[0]);ymd(d)<=r[1];d=addD(d,1)){const k=ymd(d);(m[k]=m[k]||[]);if(!m[k].includes(r[2]))m[k].push(r[2])}});
  return cache["s"+s]=m}
 const clearCache=()=>{for(const k in cache)delete cache[k]};
 const isWk=(s,d)=>FRISAT.includes(s)?d.getDay()===5||d.getDay()===6:d.getDay()===0||d.getDay()===6;
-const schRanges=s=>SCH.filter(r=>inSc(r[3],s));
+const schRanges=s=>allSch().filter(r=>inSc(r[3],s));
 
 // ---------- acara ----------
 function occurs(e,d){const st=parse(e.start),en=parse(e.end||e.start),len=dayDiff(en,st);if(d<st)return false;
@@ -628,34 +642,36 @@ function renderPray(){const t=T(),now=new Date(),td=today(),{t:pt,off}=times(td)
  $("pFoot").textContent=(off?t.srcApi(S.zone)+" · "+t.upd+": "+apiAt.toLocaleString(loc()):t.srcCalc(S.zone))+"  "+t.extra}
 function renderSummary(){const t=T(),td=today(),tk=ymd(td),ho=hols(S.state),sc=school(S.state);
  const phK=Object.keys(ho).filter(k=>k>=tk).sort()[0];
- const isK=Object.keys(ho).filter(k=>k>=tk&&ho[k].some(x=>ISLAMIC.test(x.n)&&!x.g)).sort()[0];
+ const isK=Object.keys(ho).filter(k=>k>=tk&&ho[k].some(x=>ISLAMIC.test(x.nm||x.n)&&!x.g)).sort()[0];
  const scR=schRanges(S.state).filter(r=>r[1]>=tk).sort((a,b)=>a[0].localeCompare(b[0]))[0];
  const card=(cls,kick,title,sub,pill,go,date)=>`<button type="button" class="sc ${cls}" data-go="${go}" ${date?`data-date="${date}"`:""}><span class="kick"><span>${kick}</span><span aria-hidden="true">›</span></span><b>${esc(title)}</b><span class="mute">${esc(sub)}</span>${pill?`<span class="pill">${esc(pill)}</span>`:""}</button>`;
  let h="";
  h+=phK?card("",t.nextPH,ho[phK].map(x=>x.n).join(" · "),fmtS(parse(phK)),t.inN(dayDiff(parse(phK),td)),"ph",phK):card("",t.nextPH,"–","","", "ph");
  if(scR){const on=scR[0]<=tk;h+=card(on?"hl":"",t.nextSC,scR[2]+" ("+t.grp(grpOf(S.state))+")",fmtS(parse(scR[0]))+" – "+fmtS(parse(scR[1])),on?t.ongoing:t.inN(dayDiff(parse(scR[0]),td)),"school")}else h+=card("",t.nextSC,"–","","","school");
- h+=isK?card("",t.nextIs,ho[isK].find(x=>ISLAMIC.test(x.n)).n,fmtS(parse(isK)),t.inN(dayDiff(parse(isK),td)),"cal",isK):card("",t.nextIs,"–","","","cal");
+ h+=isK?card("",t.nextIs,ho[isK].find(x=>ISLAMIC.test(x.nm||x.n)).n,fmtS(parse(isK)),t.inN(dayDiff(parse(isK),td)),"cal",isK):card("",t.nextIs,"–","","","cal");
  const st=ho[tk]?t.stPH:sc[tk]?t.stHol:isWk(S.state,td)?t.stWk:t.stSch;
  h+=card("",t.stat,st,STATES[S.state]+" · "+t.grp(grpOf(S.state)),"","school");
  $("sumCards").innerHTML=h}
 function cellHTML(d,m,mini){const k=ymd(d),ho=hols(S.state)[k],sc=school(S.state)[k],ev=evOn(d),sk=ymd(V.sel);
  const cls=["dc",d.getMonth()!==m?"o":"",sc?"s":"",ho?"h":"",isWk(S.state,d)&&(FRISAT.includes(S.state)?d.getDay()===5:d.getDay()===0||d.getDay()===6)?"wk":"",k===ymd(today())?"td":"",!mini&&k===sk?"sel":""].join(" ");
- const first=sc&&!ho&&SCH.some(r=>r[0]===k&&inSc(r[3],S.state));
+ const first=sc&&!ho&&allSch().some(r=>r[0]===k&&inSc(r[3],S.state));
  const lb=ho?ho.map(x=>x.n).join(" · "):first?sc[0]:"";
- const ic=ho?iconFor(ho[0].n):first?"🎒":"";
+ const ic=ho?iconFor(ho[0].nm||ho[0].n):first?"🎒":"";
  const dots=(sc?'<i class="ds"></i>':"")+(ho?'<i class="dh"></i>':"")+ev.slice(0,2).map(e=>`<i style="background:${CATC[e.cat]}"></i>`).join("");
  return`<button type="button" class="${cls}" data-k="${k}" aria-label="${esc(fmtD(d)+(lb?", "+lb:""))}"><span class="n">${d.getDate()}</span>${mini?"":`<span class="hd">${hDay(d)}</span>`}${ic?`<span class="ic">${ic}</span>`:""}${lb?`<span class="lb">${esc(lb)}</span>`:""}${dots?`<span class="dots">${dots}</span>`:""}</button>`}
 function dowHTML(){const t=T(),fs=FRISAT.includes(S.state);return t.dow.map((d,i)=>`<span class="${(fs?i===5:i===0||i===6)?"r":""}">${d}</span>`).join("")}
 function monthGrid(y,m,mini){const st=addD(new Date(y,m,1),-new Date(y,m,1).getDay()),rows=Math.ceil((new Date(y,m,1).getDay()+new Date(y,m+1,0).getDate())/7);let h="";for(let i=0;i<rows*7;i++)h+=cellHTML(addD(st,i),m,mini);return h}
 function renderMini(){const t=T(),td=today();$("miniT").textContent=t.months[td.getMonth()]+" "+td.getFullYear();$("miniDow").innerHTML=dowHTML();$("mini").innerHTML=monthGrid(td.getFullYear(),td.getMonth(),true)}
 function renderVerse(){const t=T(),now=new Date(),cur=now.getHours()*60+now.getMinutes(),pt=times(today()).t;
- const key=PRAY.filter(k=>pt[k]<=cur).slice(-1)[0]||"isyak",v=VERSES[key],l=v[S.lang];
- $("vK").textContent=t.vK;$("vH").textContent=l[0];$("vA").textContent=v.ar;$("vT").textContent=l[1];$("vR").textContent="Surah "+v.ref}
+ const key=PRAY.filter(k=>pt[k]<=cur).slice(-1)[0]||"isyak",x=EXT.taz&&EXT.taz.verses&&EXT.taz.verses[key];
+ $("vK").textContent=t.vK;
+ if(x){$("vH").textContent=t.vAfter(t.pr[key]);$("vA").textContent=x.ar;$("vT").textContent=x[S.lang]||x.ms;$("vR").textContent="Surah "+x.ref;return}
+ const v=VERSES[key],l=v[S.lang];$("vH").textContent=l[0];$("vA").textContent=v.ar;$("vT").textContent=l[1];$("vR").textContent="Surah "+v.ref}
 
 // ---------- Kalendar ----------
 function renderCal(){const t=T(),y=V.cur.getFullYear(),m=V.cur.getMonth(),fs=FRISAT.includes(S.state);
  [...$("viewSeg").children].forEach(b=>b.classList.toggle("on",b.dataset.v===V.view));
- const out=V.view==="m"?(ymd(new Date(y,m+1,0))<DATA_FROM||ymd(new Date(y,m,1))>DATA_TO):(y+"-12-31"<DATA_FROM||y+"-01-01">DATA_TO);
+ const out=V.view==="m"?(ymd(new Date(y,m+1,0))<DFROM||ymd(new Date(y,m,1))>DTO):(y+"-12-31"<DFROM||y+"-01-01">DTO);
  $("rangeNote").innerHTML=out?`<div class="note">${t.range}</div>`:"";
  $("lgWK").textContent=t.wk+": "+(fs?t.fs:t.ss)+" · KPM "+t.grp(grpOf(S.state));
  if(V.view==="y"){$("calT").textContent=y;$("calH").textContent=STATES[S.state];
@@ -667,7 +683,7 @@ function renderCal(){const t=T(),y=V.cur.getFullYear(),m=V.cur.getMonth(),fs=FRI
  $("cal").innerHTML=`<div class="dow">${dowHTML()}</div><div class="grid">${monthGrid(y,m,false)}</div>`}
 function renderDay(){const t=T(),d=V.sel,k=ymd(d),hs=hols(S.state)[k]||[],ss=school(S.state)[k]||[],{t:pt}=times(d),ev=evOn(d);
  $("dT").textContent=fmtD(d);$("dH").textContent=hijri(d)+" · "+STATES[S.state];
- $("dTags").innerHTML=hs.map(x=>`<div class="tg h">${iconFor(x.n)} ${esc(x.n)}${x.t?`<span class="est">${t.est}</span>`:""}</div>`).join("")+ss.map(x=>`<div class="tg s">🎒 ${esc(x)}</div>`).join("")+(!hs.length&&!ss.length?`<div class="mute">${t.noHol}</div>`:"");
+ $("dTags").innerHTML=hs.map(x=>`<div class="tg h">${iconFor(x.nm||x.n)} ${esc(x.n)}${x.t?`<span class="est">${t.est}</span>`:""}</div>`).join("")+ss.map(x=>`<div class="tg s">🎒 ${esc(x)}</div>`).join("")+(!hs.length&&!ss.length?`<div class="mute">${t.noHol}</div>`:"");
  const isT=k===ymd(today());$("dPt").hidden=isT;$("dPt").innerHTML=isT?"":SHOW.map(k=>`<div><span>${t.pr[k]}</span><strong>${hm(pt[k])}</strong></div>`).join("");
  $("dEv").innerHTML=ev.map(e=>evRow(e)).join("")}
 const evRow=e=>{const t=T();return`<div class="evi"><i style="background:${CATC[e.cat]}"></i><div><b>${esc(e.title)}</b><span class="mute">${e.all?t.allDay:e.ts+"–"+e.te} · ${t.cats[e.cat]}${e.rep!=="none"?" · "+t.reps[REPK.indexOf(e.rep)]:""}</span>${e.desc?`<div class="mute">${esc(e.desc)}</div>`:""}</div><button type="button" data-ed="${esc(e.id)}" aria-label="${t.editEv}">✎</button></div>`};
@@ -680,9 +696,10 @@ function renderAgenda(){const t=T(),td=today();let h="",last="";
   if(h.length>60000)break}
  $("agList").innerHTML=h||`<div class="empty"><b>🗓️</b>${t.agEmpty}</div>`}
 function renderPH(){const t=T(),ho=hols(S.state),td=today();let h="",last="";
- $("phS").textContent=STATES[S.state]+" · "+Object.keys(ho).length+" "+(S.lang==="ms"?"hari":"days");
- Object.keys(ho).sort().forEach(k=>{const d=parse(k),mk=t.months[d.getMonth()]+" "+d.getFullYear();if(mk!==last){h+=`<div class="mhd">${mk}</div>`;last=mk}
-  const dd=dayDiff(d,td);ho[k].forEach(x=>{h+=`<button type="button" class="li ${dd<0?"past":""}" data-date="${k}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left"><div class="dt h"><b>${d.getDate()}</b><small>${t.days[d.getDay()].slice(0,3)}</small></div><div><div class="nm">${iconFor(x.n)} ${esc(x.n)}${x.t?`<span class="est">${t.est}</span>`:""}</div><div class="mt">${dd<0?t.done:t.inN(dd)}</div></div></button>`})});
+ const keys=Object.keys(ho).filter(k=>k>=ymd(addD(td,-31))).sort();
+ $("phS").textContent=STATES[S.state]+" · "+keys.length+" "+(S.lang==="ms"?"hari":"days");
+ keys.forEach(k=>{const d=parse(k),mk=t.months[d.getMonth()]+" "+d.getFullYear();if(mk!==last){h+=`<div class="mhd">${mk}</div>`;last=mk}
+  const dd=dayDiff(d,td);ho[k].forEach(x=>{h+=`<button type="button" class="li ${dd<0?"past":""}" data-date="${k}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left"><div class="dt h"><b>${d.getDate()}</b><small>${t.days[d.getDay()].slice(0,3)}</small></div><div><div class="nm">${iconFor(x.nm||x.n)} ${esc(x.n)}${x.t?`<span class="est">${t.est}</span>`:""}</div><div class="mt">${dd<0?t.done:t.inN(dd)}</div></div></button>`})});
  $("phList").innerHTML=h}
 function renderSchool(){const t=T(),td=today(),tk=ymd(td),g=grpOf(S.state),sc=school(S.state);
  $("scS").textContent=STATES[S.state]+" · "+t.grp(g)+" · "+t.scOpen;
@@ -692,7 +709,7 @@ function renderSchool(){const t=T(),td=today(),tk=ymd(td),g=grpOf(S.state),sc=sc
   return`<button type="button" class="li ${past?"past":""}" data-date="${r[0]}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left"><div class="dt s"><b>${a.getDate()}</b><small>${t.months[a.getMonth()].slice(0,3)}</small></div><div><div class="nm">${esc(r[2])}</div><div class="mt">${fmtS(a)}${n>1?" – "+fmtS(b):""} · ${t.dur(n)} · ${on?t.ongoing:past?t.done:t.inN(dayDiff(a,td))}</div></div></button>`}).join("")}
 
 // ---------- Lagi: khutbah & kiblat ----------
-function renderKhutbah(){const t=T();$("khK").textContent=t.khK;$("khT").textContent=KHUTBAH.title[S.lang];$("khD").textContent=fmtD(parse(KHUTBAH.date))+" · JAKIM";$("khSum").textContent=KHUTBAH.sum[S.lang];$("khN").textContent=t.khN;$("khPdf").href=KHUTBAH.pdf;$("khPdf").textContent=t.khPdf;$("khJawi").href=KHUTBAH.jawi}
+function renderKhutbah(){const t=T(),k=KH();$("khK").textContent=t.khK;$("khT").textContent=k.title[S.lang]||k.title.ms;$("khD").textContent=fmtD(parse(k.date))+" · JAKIM";$("khSum").textContent=(k.sum&&k.sum[S.lang])||t.khWait;$("khN").textContent=t.khN;$("khPdf").href=k.pdf;$("khPdf").textContent=t.khPdf;$("khJawi").href=k.jawi}
 const KAABA=[21.4225,39.8262];let heading=null,qBuilt="",dialRot=0,lastBuzz=0,sm=null;
 function qibla(){const g=S.lat!=null,z=zoneOf(S.zone),la=(g?S.lat:z[2])*rad,lo=(g?S.lng:z[3])*rad,kl=KAABA[0]*rad,dL=KAABA[1]*rad-lo;
  const b=(Math.atan2(Math.sin(dL),Math.cos(la)*Math.tan(kl)-Math.sin(la)*Math.cos(dL))*deg+360)%360;
@@ -767,7 +784,7 @@ document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if
 addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".sheet.on").forEach(s=>s.classList.remove("on"))});
 $("searchBtn").addEventListener("click",()=>{openSheet("srSheet");$("srQ").value="";$("srR").innerHTML="";setTimeout(()=>$("srQ").focus(),50)});
 $("srQ").addEventListener("input",()=>{const t=T(),q=$("srQ").value.trim().toLowerCase();if(q.length<2){$("srR").innerHTML="";return}
- const ho=hols(S.state),r=[];Object.keys(ho).forEach(k=>ho[k].forEach(x=>x.n.toLowerCase().includes(q)&&r.push([k,iconFor(x.n)+" "+x.n,"h"])));
+ const ho=hols(S.state),r=[];Object.keys(ho).forEach(k=>ho[k].forEach(x=>(x.n+" "+(x.nm||"")).toLowerCase().includes(q)&&r.push([k,iconFor(x.nm||x.n)+" "+x.n,"h"])));
  schRanges(S.state).forEach(s=>s[2].toLowerCase().includes(q)&&r.push([s[0],"🎒 "+s[2],"s"]));
  EV.forEach(e=>(e.title+" "+e.desc).toLowerCase().includes(q)&&r.push([e.start,"🗓️ "+e.title,"e"]));
  r.sort((a,b)=>a[0].localeCompare(b[0]));
@@ -802,7 +819,7 @@ function tick(){if(V.tab==="home")renderPray();const now=new Date(),mn=now.getHo
 
 if(!STATES[S.state])S.state="NSN";
 fillStates();fillZones();$("langSel").value=S.lang;$("theme").value=S.theme;$("remOff").value=S.rem;$("hOff").value=S.hOff;
-applyTheme();applyText();renderHome();loadApi();setInterval(tick,1000);
+applyTheme();applyText();renderHome();loadApi();setInterval(tick,1000);loadExt();
 // PWA: boleh dipasang & dibuka tanpa internet (hanya bila di-host, bukan dalam pratonton)
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 let deferred=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;

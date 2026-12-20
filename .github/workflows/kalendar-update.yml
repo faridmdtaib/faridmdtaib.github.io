@@ -1,0 +1,43 @@
+# Robot kemas kini data Kalendar Malaysia.
+# Berjalan setiap hari jam 12:30 tengah malam (waktu Malaysia) dan setiap Rabu–Jumaat
+# jam 11 pagi (untuk tangkap khutbah baharu). Boleh juga dijalankan sendiri dari tab Actions.
+name: Kemas kini Kalendar Malaysia
+
+on:
+  schedule:
+    - cron: "30 16 * * *"     # 00:30 MYT setiap hari
+    - cron: "0 3 * * 3-5"     # 11:00 MYT Rabu, Khamis, Jumaat
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kalendar-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang pakej
+        run: pip install --upgrade holidays requests pypdf
+      - name: Kemas kini data
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python .github/scripts/kalendar_update.py
+      - name: Simpan perubahan
+        run: |
+          git config user.name "kalendar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kalendar/*.json
+          if git diff --cached --quiet; then
+            echo "Tiada perubahan data."
+          else
+            git commit -m "Kemas kini data kalendar automatik"
+            git push
+          fi

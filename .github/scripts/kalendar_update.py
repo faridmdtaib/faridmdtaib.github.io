@@ -1,0 +1,246 @@
+"""
+Kemas kini data Kalendar Malaysia secara automatik (dijalankan oleh GitHub Actions setiap hari).
+
+Fail yang ditulis dalam folder kalendar/:
+  holidays.json  - cuti umum setiap negeri (perpustakaan Python "holidays", dikemas kini bila JPM umum)
+  school.json    - cuti sekolah KPM (dicari oleh Gemini + Google Search, sekali setahun untuk tahun baharu)
+  khutbah.json   - khutbah Jumaat JAKIM terkini + ringkasan oleh Gemini
+  tazkirah.json  - 5 ayat al-Quran hari ini (api.alquran.cloud), bertukar setiap hari
+
+Rahsia (Secrets) repo yang diperlukan: GEMINI_API_KEY (pilihan; tanpanya ringkasan khutbah
+dan cuti sekolah tahun baharu tidak dapat dijana, tetapi bahagian lain tetap berjalan).
+"""
+import datetime as dt
+import io
+import json
+import os
+import re
+import sys
+import urllib.parse
+
+import holidays
+import requests
+from pypdf import PdfReader
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "kalendar")
+OUT = os.path.abspath(OUT)
+UA = {"User-Agent": "Mozilla/5.0 (KalendarMalaysia updater; +https://faridmdtaib.github.io/kalendar/)"}
+KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest").strip()
+MYT = dt.timezone(dt.timedelta(hours=8))
+TODAY = dt.datetime.now(MYT).date()
+STATES = ["JHR", "KDH", "KTN", "MLK", "NSN", "PHG", "PRK", "PLS", "PNG", "SBH", "SWK", "SGR", "TRG", "KUL", "PJY", "LBN"]
+GRP_A = ["KDH", "KTN", "TRG"]
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def load(name, default):
+    try:
+        with open(os.path.join(OUT, name), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def save(name, data):
+    path = os.path.join(OUT, name)
+    new = json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True)
+    old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    # Abaikan perubahan yang hanya pada masa "generated"
+    strip = lambda s: re.sub(r'"generated": "[^"]*"', "", s)
+    if strip(new) == strip(old):
+        log(f"  {name}: tiada perubahan")
+        return
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(new)
+    log(f"  {name}: dikemas kini")
+
+
+def gemini(prompt, search=False):
+    if not KEY:
+        return None
+    body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2}}
+    if search:
+        body["tools"] = [{"google_search": {}}]
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+    r = requests.post(url, params={"key": KEY}, json=body, timeout=180)
+    r.raise_for_status()
+    parts = r.json()["candidates"][0]["content"]["parts"]
+    return "".join(p.get("text", "") for p in parts)
+
+
+def json_from(text):
+    m = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
+    raw = m.group(1) if m else text[text.find("{"): text.rfind("}") + 1] if "{" in text else text[text.find("["): text.rfind("]") + 1]
+    return json.loads(raw)
+
+
+# ---------------------------------------------------------------- cuti umum
+def update_holidays():
+    log("Cuti umum…")
+    years = [TODAY.year - 1, TODAY.year, TODAY.year + 1]
+    out = {}
+    for s in STATES:
+        ms = holidays.Malaysia(subdiv=s, years=years, language="ms_MY")
+        en = holidays.Malaysia(subdiv=s, years=years, language="en_US")
+        rows = []
+        for d in sorted(ms.keys()):
+            for name_ms, name_en in zip(ms.get_list(d), en.get_list(d)):
+                est = "(anggaran)" in name_ms
+                clean = lambda n: re.sub(r"\s*\((anggaran|estimated)\)", "", n).replace(", estimated", "").replace(", anggaran", "")
+                rows.append([d.isoformat(), clean(name_ms), clean(name_en), 1 if est else 0])
+        out[s] = rows
+    save("holidays.json", {"generated": dt.datetime.now(MYT).isoformat(timespec="minutes"),
+                           "source": f"python-holidays {holidays.__version__}", "years": years, "states": out})
+
+
+# ---------------------------------------------------------------- cuti sekolah
+def valid_school(rows, year):
+    ok_spec = set(STATES) | {"A", "B"}
+    good = []
+    for r in rows:
+        try:
+            a, b, name, spec = r[0], r[1], str(r[2]).strip(), str(r[3]).strip()
+            da, db = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
+        except Exception:
+            continue
+        if not (dt.date(year, 1, 1) <= da <= db <= dt.date(year, 12, 31)) or (db - da).days > 45:
+            continue
+        if not all(x in ok_spec for x in spec.split(",")):
+            continue
+        good.append([a, b, name, spec])
+    groups = {g for r in good for g in r[3].split(",")}
+    # Mesti ada sekurang-kurangnya cuti penggal untuk kedua-dua kumpulan
+    if len(good) < 6 or not ({"A"} & groups or set(GRP_A) & groups) or not ({"B"} & groups):
+        return None
+    return good
+
+
+def update_school():
+    log("Cuti sekolah…")
+    data = load("school.json", {"years": {}})
+    years = data.setdefault("years", {})
+    targets = [y for y in (TODAY.year, TODAY.year + 1) if str(y) not in years]
+    # Takwim tahun depan biasanya diumum Ogos–Oktober; cuba dari Ogos sahaja
+    targets = [y for y in targets if y == TODAY.year or TODAY.month >= 8]
+    if not targets:
+        log("  sudah lengkap")
+        return
+    if not KEY:
+        log("  GEMINI_API_KEY tiada; langkau")
+        return
+    for y in targets:
+        prompt = f"""Cari Kalendar Akademik {y} Kementerian Pendidikan Malaysia (KPM) yang RASMI untuk sekolah kerajaan.
+Kumpulan A = Kedah, Kelantan, Terengganu. Kumpulan B = negeri lain.
+Senaraikan SEMUA tempoh cuti sekolah dalam tahun {y}: cuti penggal, cuti pertengahan tahun, cuti akhir persekolahan,
+dan setiap cuti tambahan KPM (perayaan) dengan negeri yang terlibat.
+Jika KPM belum mengumumkan kalendar {y}, jawab tepat: {{"found": false}}
+Jika ada, jawab HANYA JSON:
+{{"found": true, "source": "<url rasmi atau berita>", "rows": [["YYYY-MM-DD","YYYY-MM-DD","Nama cuti","A"|"B"|"KDH,KTN,..."], ...]}}
+Gunakan kod negeri: {",".join(STATES)}. Tarikh tamat termasuk hari terakhir cuti. Jangan teka."""
+        try:
+            res = json_from(gemini(prompt, search=True) or "{}")
+        except Exception as e:
+            log(f"  {y}: gagal ({e})")
+            continue
+        if not res.get("found"):
+            log(f"  {y}: belum diumumkan")
+            continue
+        rows = valid_school(res.get("rows", []), y)
+        if not rows:
+            log(f"  {y}: jawapan tidak lulus semakan; cuba lagi esok")
+            continue
+        years[str(y)] = {"rows": rows, "source": res.get("source", ""), "by": "gemini+search", "added": TODAY.isoformat()}
+        log(f"  {y}: {len(rows)} tempoh ditambah")
+    data["generated"] = dt.datetime.now(MYT).isoformat(timespec="minutes")
+    save("school.json", data)
+
+
+# ---------------------------------------------------------------- khutbah
+BULAN = {m: i + 1 for i, m in enumerate(["JANUARI", "FEBRUARI", "MAC", "APRIL", "MEI", "JUN", "JULAI", "OGOS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DISEMBER"])}
+
+
+def update_khutbah():
+    log("Khutbah…")
+    cur = load("khutbah.json", {})
+    base = "https://www.islam.gov.my"
+    html = requests.get(base + "/ms/e-khutbah", headers=UA, timeout=60).text
+    links = re.findall(r'href="(/ms/e-khutbah/\d+-khutbah-jumaat-[^"]+)"', html)
+    if not links:
+        log("  tiada pautan khutbah dijumpai")
+        return
+    page = urllib.parse.urljoin(base, links[0])
+    if cur.get("page") == page and cur.get("sum", {}).get("ms"):
+        log("  masih khutbah yang sama")
+        return
+    art = requests.get(page, headers=UA, timeout=60).text
+    pdfs = [urllib.parse.urljoin(base, p) for p in re.findall(r'href="([^"]+\.pdf)"', art, re.I)]
+    rumi = next((p for p in pdfs if "JAWI" not in p.upper()), None)
+    jawi = next((p for p in pdfs if "JAWI" in p.upper()), None)
+    t = re.search(r"KHUTBAH JUMAAT\s+(\d{1,2})\s+([A-Z]+)\s+(\d{4})\s*[-–]?\s*([^<\"]+)", art.upper())
+    if not t:
+        t = re.search(r"khutbah-jumaat-(\d{1,2})-([a-z]+)-(\d{4})-(.+)$", page)
+    day, mon, yr, title = t.group(1), t.group(2).upper(), t.group(3), t.group(4)
+    title = re.sub(r"[-_]+", " ", title).strip().title()
+    date = dt.date(int(yr), BULAN.get(mon, 1), int(day)).isoformat()
+    out = {"date": date, "page": page, "pdf": rumi or page, "jawi": jawi or page,
+           "title": {"ms": title, "en": title}, "sum": {"ms": "", "en": ""}}
+    if rumi and KEY:
+        try:
+            pdf = requests.get(rumi, headers=UA, timeout=120).content
+            text = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(pdf)).pages)[:30000]
+            prompt = f"""Ini teks khutbah Jumaat JAKIM bertajuk "{title}".
+Tulis ringkasan SATU perenggan (90–130 patah perkataan) dalam Bahasa Melayu dengan perkataan sendiri, bukan petikan panjang:
+mesej utama, isi penting, dan seruan amalan. Sebut rujukan ayat/hadis secara ringkas jika ada.
+Kemudian terjemah ringkasan itu ke Bahasa Inggeris dan beri tajuk dalam Bahasa Inggeris.
+Jawab HANYA JSON: {{"ms": "...", "en": "...", "title_en": "..."}}
+
+TEKS:
+{text}"""
+            res = json_from(gemini(prompt))
+            out["sum"] = {"ms": res["ms"].strip(), "en": res["en"].strip()}
+            out["title"]["en"] = res.get("title_en", title).strip()
+        except Exception as e:
+            log(f"  ringkasan gagal: {e}")
+    out["generated"] = dt.datetime.now(MYT).isoformat(timespec="minutes")
+    save("khutbah.json", out)
+
+
+# ---------------------------------------------------------------- tazkirah
+VERSES = ["2:45", "2:152", "2:153", "2:186", "2:201", "2:238", "2:286", "3:8", "3:133", "3:191", "4:103", "7:205",
+          "11:114", "13:28", "14:7", "14:40", "17:78", "20:14", "20:132", "23:2", "29:45", "30:17", "33:41",
+          "39:53", "40:60", "50:16", "62:10", "65:3", "94:5", "94:6", "2:3", "73:20", "3:200", "16:128", "8:2"]
+PRAYERS = ["subuh", "zohor", "asar", "maghrib", "isyak"]
+
+
+def update_tazkirah():
+    log("Tazkirah…")
+    cur = load("tazkirah.json", {})
+    if cur.get("date") == TODAY.isoformat():
+        log("  sudah untuk hari ini")
+        return
+    start = TODAY.toordinal() * 5
+    out = {"date": TODAY.isoformat(), "verses": {}}
+    for i, p in enumerate(PRAYERS):
+        ref = VERSES[(start + i) % len(VERSES)]
+        r = requests.get(f"https://api.alquran.cloud/v1/ayah/{ref}/editions/quran-uthmani,ms.basmeih,en.sahih", timeout=60)
+        r.raise_for_status()
+        ed = r.json()["data"]
+        out["verses"][p] = {"ar": ed[0]["text"], "ms": ed[1]["text"], "en": ed[2]["text"],
+                            "ref": f'{ed[0]["surah"]["englishName"]} · {ref}'}
+    out["generated"] = dt.datetime.now(MYT).isoformat(timespec="minutes")
+    save("tazkirah.json", out)
+
+
+if __name__ == "__main__":
+    failed = 0
+    for job in (update_holidays, update_school, update_khutbah, update_tazkirah):
+        try:
+            job()
+        except Exception as e:  # satu bahagian gagal tidak menghentikan yang lain
+            failed += 1
+            log(f"  RALAT dalam {job.__name__}: {e}")
+    sys.exit(1 if failed == 4 else 0)

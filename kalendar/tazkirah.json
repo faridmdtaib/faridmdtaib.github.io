@@ -1,0 +1,36 @@
+{
+ "date": "2000-01-01",
+ "verses": {
+  "subuh": {
+   "ar": "وَأَقِمِ الصَّلَاةَ لِذِكْرِي",
+   "ms": "Dirikanlah solat untuk mengingati-Ku.",
+   "en": "Establish prayer for My remembrance.",
+   "ref": "Taha · 20:14"
+  },
+  "zohor": {
+   "ar": "حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ",
+   "ms": "Peliharalah segala solat, dan solat yang pertengahan.",
+   "en": "Guard the prayers, and the middle prayer.",
+   "ref": "al-Baqarah · 2:238"
+  },
+  "asar": {
+   "ar": "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا",
+   "ms": "Sesungguhnya solat itu kewajipan yang ditentukan waktunya atas orang-orang beriman.",
+   "en": "Prayer is a duty upon the believers at set times.",
+   "ref": "an-Nisa’ · 4:103"
+  },
+  "maghrib": {
+   "ar": "فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ",
+   "ms": "Maka bertasbihlah kepada Allah pada waktu petang dan waktu pagi.",
+   "en": "So glorify Allah in the evening and in the morning.",
+   "ref": "ar-Rum · 30:17"
+  },
+  "isyak": {
+   "ar": "وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ",
+   "ms": "Mohonlah pertolongan dengan sabar dan solat.",
+   "en": "Seek help through patience and prayer.",
+   "ref": "al-Baqarah · 2:45"
+  }
+ },
+ "generated": "2026-12-20T21:30+08:00"
+}
