@@ -1,0 +1,16 @@
+{
+  "name": "Kalendar Malaysia",
+  "short_name": "Kalendar MY",
+  "description": "Waktu solat JAKIM, cuti umum negeri, cuti sekolah KPM, arah kiblat dan khutbah Jumaat.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f8",
+  "theme_color": "#12307c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

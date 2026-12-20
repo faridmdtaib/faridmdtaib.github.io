@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12307c">
+<meta name="description" content="Kalendar Malaysia: waktu solat JAKIM ikut zon, cuti umum ikut negeri, cuti sekolah KPM, arah kiblat dan ringkasan khutbah Jumaat.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalendar MY">
+<title>Kalendar Malaysia</title>
+<meta name="claude:search" content="Aplikasi Kalendar Malaysia dengan waktu solat JAKIM mengikut zon, cuti umum mengikut negeri, cuti sekolah KPM, arah kiblat dan ringkasan khutbah Jumaat. Pengguna memilih negeri dan zon atau guna GPS, melihat kiraan detik ke solat seterusnya, kalendar bulanan bertile kuning dan biru, agenda acara peribadi dan senarai cuti. Rekaan gaya aplikasi telefon dengan bar biru tua, kad solat hijau dan menu tab di bawah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#0a0f1e);--card:light-dark(#fff,#141b2e);--ink:light-dark(#0f1a3a,#e9edf8);--mute:light-dark(#5b6789,#97a3c0);--line:light-dark(#e3e8f3,#263152);--navy:#12307c;--navy2:light-dark(#1a3fa0,#7ea2ff);--chip:light-dark(#eaf0ff,#1c2645);--red:light-dark(#d92d3a,#ff6f7b);--yel:light-dark(#fdeba0,#4a3f13);--yelink:light-dark(#6b5200,#ffe48a);--ph:#1f4fd1;--gold:#ffd66b;--green:#0e7a4c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7ea2ff;outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 6px 20px #12307c0d}
+.kick{font-size:13px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--mute)}
+.mute{color:var(--mute);font-size:14px}
+h2{font-size:20px;margin:0;font-weight:800}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800;background:var(--chip);color:var(--navy2)}
+.btn{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:800;padding:0 16px}
+.btn.p{background:var(--navy);border-color:var(--navy);color:#fff}
+.view{display:none;gap:14px;padding-top:14px}
+.view.on{display:grid}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:15;background:linear-gradient(180deg,#0e2766,#12307c);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 10px;box-shadow:0 4px 18px #0b1f5a33}
+.bar .wrap{display:flex;align-items:center;gap:10px}
+.ib{width:44px;height:44px;border-radius:14px;border:0;background:#ffffff1c;color:#fff;display:grid;place-items:center;flex:none}
+.logo{width:42px;height:42px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 3px 10px #0004}
+.ttl{flex:1;line-height:1.2}
+.ttl b{display:block;font-size:17px;font-weight:800;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b span{color:var(--gold)}
+.ttl small{display:block;font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<header class="bar">
+ <div class="wrap">
+  <button class="ib" id="menuBtn" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="18" rx="4" fill="#fff" stroke="#d9dfee"/><path d="M2 8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v1H2z" fill="#e5484d"/><g fill="#3b6ef5"><circle cx="7" cy="13" r="1.3"/><circle cx="12" cy="13" r="1.3"/><circle cx="17" cy="13" r="1.3"/><circle cx="7" cy="17.5" r="1.3"/></g><g fill="#e5484d"><circle cx="12" cy="17.5" r="1.3"/></g><circle cx="17" cy="17.5" r="1.3" fill="#18a873"/></svg></div>
+  <div class="ttl"><b>KALENDAR <span>MALAYSIA</span></b><small id="barSub">–</small></div>
+  <button class="ib" id="searchBtn" type="button" aria-label="Cari"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+  <button class="ib" id="themeBtn" type="button" aria-label="Tema"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+ </div>
+</header>
+
+<style>
+.datec{background:linear-gradient(135deg,#12307c,#1b3f9e);color:#fff;border:0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.datec h1{font-size:clamp(24px,6.5vw,32px);line-height:1.1;margin:0;font-weight:800}
+.hj{display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:800;font-size:20px;margin-top:6px}
+.hj i{font-style:normal;background:#a855f7;border-radius:8px;width:28px;height:28px;display:grid;place-items:center;font-size:16px}
+.datec p{margin:10px 0 0;opacity:.9;font-size:15px}
+.todayb{flex:none;border:1.5px solid #ffffff66;background:#ffffff14;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800}
+.pray{background:linear-gradient(160deg,#0b4d2f 0%,#0e7a4c 55%,#15a36a 100%);color:#fff;border:0}
+.pray .loc{font-size:18px;font-weight:800}
+.pray .sm{font-size:14px;opacity:.88}
+.pray .k{margin-top:16px;font-size:13px;font-weight:800;letter-spacing:2.5px;opacity:.9}
+.pray .nm{font-size:clamp(36px,10vw,48px);font-weight:800;line-height:1.05}
+.pray .tm{font-size:26px;font-weight:800;color:var(--gold);line-height:1.2}
+.pray .cd{font-size:20px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.pray .cur{font-size:15px;opacity:.92;margin-top:8px}
+.pt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.pt div{background:#ffffff1f;border:1px solid #ffffff33;border-radius:16px;padding:9px 4px;text-align:center}
+.pt span{display:block;font-size:13px;font-weight:700;opacity:.92}
+.pt strong{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.pt .now{background:#fff;color:#0b5a36;border-color:#fff}
+.pt .nx{border:2px solid var(--gold)}
+.pray .foot{font-size:12.5px;opacity:.88;margin-top:14px;line-height:1.55}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sc{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:150px}
+.sc .kick{font-size:11.5px;letter-spacing:1.3px;display:flex;justify-content:space-between;gap:6px}
+.sc b{font-size:18px;line-height:1.2;margin-top:4px}
+.sc .mute{font-size:13.5px}
+.sc .pill{margin-top:auto;align-self:flex-start;font-size:13px}
+.sc.hl{border:2px solid var(--navy2)}
+@media(max-width:380px){.sc b{font-size:16px}.pt strong{font-size:17px}}
+</style>
+<main class="wrap">
+<section class="view on" id="v-home">
+ <div class="card datec">
+  <div><h1 id="hDate">–</h1><div class="hj"><i>☪︎</i><span id="hHij">–</span></div><p id="hLoc">–</p></div>
+  <button class="todayb" id="hToday" type="button">Hari Ini</button>
+ </div>
+ <div class="card pray">
+  <div class="loc">🕌 <span id="pLoc">–</span></div>
+  <div class="sm" id="pDate">–</div>
+  <div class="k" id="pK">SOLAT SETERUSNYA</div>
+  <div class="nm" id="pName">–</div>
+  <div class="tm" id="pTime">–</div>
+  <div class="cd" id="pCd">–</div>
+  <div class="cur" id="pCur">–</div>
+  <div class="pt" id="pt"></div>
+  <div class="foot" id="pFoot">–</div>
+ </div>
+ <div class="g2" id="sumCards"></div>
+
+<style>
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.mh h2{font-size:22px;white-space:nowrap}.mh .btn{white-space:nowrap;min-height:40px;padding:0 12px;font-size:14px}
+.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;font-weight:800;color:var(--mute);margin-bottom:6px;letter-spacing:1px}
+.dow .r{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dc{position:relative;border:0;background:none;border-radius:14px;min-height:76px;padding:6px 5px 14px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.dc .n{font-size:19px;font-weight:800;line-height:1.1}
+.dc .ic{position:absolute;top:5px;right:4px;font-size:14px;line-height:1}
+.dc .lb{font-size:10px;line-height:1.15;font-weight:800;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.dc .hd{font-size:9.5px;color:var(--mute);font-weight:600}
+.dc .dots{position:absolute;left:6px;bottom:5px;display:flex;gap:3px}
+.dc .dots i{width:7px;height:7px;border-radius:50%}
+.dc.o{opacity:.35}
+.dc.s{background:var(--yel)}.dc.s .lb{color:var(--yelink)}
+.dc.h{background:var(--ph);color:#fff}.dc.h .hd{color:#cdd9ff}.dc.h .lb{color:#fff}
+.dc.wk:not(.h) .n{color:var(--red)}
+.dc.td{box-shadow:inset 0 0 0 2.5px var(--navy2)}
+.dc.sel:not(.td){box-shadow:inset 0 0 0 2.5px var(--mute)}
+.ds{background:#e8a90c}.dh{background:#e5484d}
+@media(max-width:420px){.dc{min-height:68px;padding:5px 4px 13px}.dc .n{font-size:17px}.dc .lb{font-size:9px}.dc .ic{font-size:12px}}
+.verse{background:linear-gradient(145deg,#0b3a5c,#12307c);color:#fff;border:0}
+.verse .ar{font:700 26px/1.9 "Amiri",serif;direction:rtl;text-align:right;margin:8px 0 4px}
+.verse .tr{font-weight:600;line-height:1.6}
+.verse .rf{display:inline-flex;border:1px solid #ffd66b88;color:var(--gold);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:800;margin-top:10px}
+</style>
+ <div class="card">
+  <div class="mh"><h2 id="miniT">–</h2><button class="btn" id="openCal" type="button">Buka Kalendar</button></div>
+  <div class="dow" id="miniDow"></div>
+  <div class="grid" id="mini"></div>
+ </div>
+ <div class="card verse">
+  <div class="kick" style="color:var(--gold)" id="vK">Tazkirah</div>
+  <h2 id="vH" style="margin-top:4px">–</h2>
+  <div class="ar" id="vA" lang="ar">–</div>
+  <div class="tr" id="vT">–</div>
+  <span class="rf" id="vR">–</span>
+ </div>
+</section>
+
+<style>
+.seg{display:flex;background:var(--chip);border-radius:14px;padding:4px;gap:2px}
+.seg button{border:0;background:none;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:800;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+.nav{display:flex;align-items:center;gap:8px;margin:12px 0}
+.nav .t{flex:1;text-align:center}
+.nav .t b{display:block;font-size:22px;font-weight:800}
+.nav .t small{color:var(--mute);font-size:12.5px}
+.navb{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:800}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:12px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-3px;margin-right:5px}
+.yr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.yr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mm{border:0;background:none;padding:0;text-align:left}
+.mm b{font-size:15px;font-weight:800;color:var(--navy2)}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:11px;text-align:center;margin-top:4px}
+.mg span{padding:3px 0;border-radius:6px;font-weight:600}
+.mg .s{background:var(--yel)}.mg .h{background:var(--ph);color:#fff}.mg .wk:not(.h){color:var(--red)}.mg .td{outline:2px solid var(--navy2)}
+.note{background:var(--chip);border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.dh2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dh2 b{font-size:20px;font-weight:800;line-height:1.2}
+.tags{display:grid;gap:6px;margin:12px 0}
+.tg{border-radius:12px;padding:9px 12px;font-size:14.5px;font-weight:800}
+.tg.h{background:var(--ph);color:#fff}.tg.s{background:var(--yel);color:var(--yelink)}
+.est{font-size:11px;font-weight:800;background:#ffffff33;border-radius:6px;padding:1px 6px;margin-left:6px}
+.tg.s .est,.li .est{background:var(--chip);color:var(--navy2)}
+.dpt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dpt div{background:var(--chip);border-radius:12px;padding:7px 2px;text-align:center}
+.dpt span{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.dpt strong{font-size:16px;font-variant-numeric:tabular-nums}
+.evi{display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--chip);border-radius:14px;padding:9px 6px 9px 0;overflow:hidden;margin-top:8px}
+.evi i{align-self:stretch;border-radius:0 4px 4px 0}
+.evi b{display:block;font-size:15px}
+.evi button{border:0;background:none;color:var(--mute);min-width:44px;min-height:44px}
+</style>
+<section class="view" id="v-cal">
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="seg" id="viewSeg"><button type="button" data-v="m" class="on">Bulan</button><button type="button" data-v="y">Tahun</button></div><button class="btn" id="calToday" type="button">Hari Ini</button></div>
+  <div class="nav"><button class="navb" id="prev" type="button" aria-label="Sebelum">‹</button><div class="t"><b id="calT">–</b><small id="calH">–</small></div><button class="navb" id="next" type="button" aria-label="Seterusnya">›</button></div>
+  <div id="rangeNote"></div>
+  <div id="cal"></div>
+  <div class="leg"><span><i style="background:var(--ph)"></i><span id="lgPH">Cuti umum</span></span><span><i style="background:var(--yel)"></i><span id="lgSC">Cuti sekolah</span></span><span><i style="box-shadow:inset 0 0 0 2px var(--navy2)"></i><span id="lgTD">Hari ini</span></span><span id="lgWK"></span></div>
+ </div>
+ <div class="card" id="dayCard">
+  <div class="dh2"><div><b id="dT">–</b><div class="mute" id="dH">–</div></div><button class="btn p" id="addEv" type="button">＋ Acara</button></div>
+  <div class="tags" id="dTags"></div>
+  <div class="dpt" id="dPt"></div>
+  <div id="dEv"></div>
+ </div>
+</section>
+
+<style>
+.li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+.li .dt{border-radius:14px;text-align:center;padding:6px 0;line-height:1;background:var(--chip);color:var(--navy2)}
+.li .dt b{display:block;font-size:22px;font-weight:800}
+.li .dt small{font-size:11px;font-weight:800;text-transform:uppercase}
+.li .dt.h{background:var(--ph);color:#fff}.li .dt.s{background:var(--yel);color:var(--yelink)}
+.li .nm{font-weight:800;font-size:15.5px;line-height:1.3}
+.li .mt{font-size:13px;color:var(--mute)}
+.li.past{opacity:.45}
+.mhd{font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--navy2);margin:16px 0 2px}
+.mhd:first-child{margin-top:0}
+.empty{text-align:center;padding:24px 8px;color:var(--mute)}
+.empty b{display:block;font-size:40px}
+</style>
+<section class="view" id="v-agenda">
+ <div class="card">
+  <div class="mh"><h2 id="agT">Agenda saya</h2><button class="btn p" id="agAdd" type="button">＋ Acara</button></div>
+  <div id="agList"></div>
+ </div>
+</section>
+<section class="view" id="v-ph">
+ <div class="card">
+  <div class="mh"><div><h2 id="phT">Cuti Umum</h2><div class="mute" id="phS">–</div></div></div>
+  <div id="phList"></div>
+ </div>
+</section>
+<section class="view" id="v-school">
+ <div class="card">
+  <div class="mh"><div><h2 id="scT">Sekolah KPM</h2><div class="mute" id="scS">–</div></div></div>
+  <div id="scStatus" style="margin-bottom:6px"></div>
+  <div id="scList"></div>
+ </div>
+</section>
+
+<style>
+.qtop{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+.qtop b{font-size:42px;font-weight:800;line-height:1}
+.qtop span{font-weight:800;color:var(--navy2)}
+.qwrap{width:min(300px,100%);margin:12px auto 4px;aspect-ratio:1}
+.qwrap svg{width:100%;height:100%;display:block}
+.qdial{transition:transform .25s linear}
+.qhint{text-align:center;font-weight:800;font-size:17px;min-height:26px}
+.qhint.ok{color:#18a873}
+#qiblaCard.aligned{box-shadow:0 0 0 3px #18a873}
+#qiblaCard.aligned #qLub{fill:#18a873}
+.lnk{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-radius:14px;padding:0 14px;font-size:14px;font-weight:800;background:var(--chip);color:var(--navy2);border:1px solid var(--line)}
+.lnk.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f label{font-size:13.5px;font-weight:800;color:var(--mute)}
+.f select,.f input,.f textarea{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.f textarea{min-height:76px;padding:10px 12px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.gpsb{width:100%;min-height:48px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-weight:800}
+details summary{cursor:pointer;font-weight:800;font-size:17px}
+details li{font-size:14px;color:var(--mute);margin-bottom:6px}
+</style>
+<section class="view" id="v-more">
+ <div class="card" id="setCard">
+  <h2 id="setT">Tetapan</h2>
+  <div style="height:12px"></div>
+  <div class="f"><label for="state" id="lbState">Negeri</label><select id="state"></select></div>
+  <div class="f"><label for="zone" id="lbZone">Zon waktu solat JAKIM</label><select id="zone"></select></div>
+  <div class="f"><button class="gpsb" id="gps" type="button">📍 Kesan zon terdekat (GPS)</button><span class="mute" id="gpsMsg">–</span></div>
+  <div class="two">
+   <div class="f"><label for="langSel" id="lbLang">Bahasa</label><select id="langSel"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></div>
+   <div class="f"><label for="theme" id="lbTheme">Tema</label><select id="theme"><option value="auto">Auto</option><option value="light">Cerah</option><option value="dark">Gelap</option></select></div>
+  </div>
+  <div class="two">
+   <div class="f"><label for="remOff" id="lbRem">Peringatan solat</label><select id="remOff"><option value="-1">Tutup</option><option value="0">Tepat</option><option value="5">5 minit</option><option value="10">10 minit</option><option value="15">15 minit</option></select></div>
+   <div class="f"><label for="hOff" id="lbHOff">Laras tarikh Hijrah</label><select id="hOff"><option value="-2">−2 hari</option><option value="-1">−1 hari</option><option value="0">0</option><option value="1">+1 hari</option></select></div>
+  </div>
+  <span class="mute" id="remNote">–</span>
+  <div id="installBox" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><button class="btn p" id="installBtn" type="button" hidden>📲 Pasang ke skrin utama</button><p class="mute" id="iosTip" hidden style="margin:0">📲 iPhone: tekan butang Kongsi (⬆︎) di Safari, kemudian pilih "Tambah ke Skrin Utama".</p></div>
+ </div>
+ <div class="card" id="qiblaCard">
+  <div class="kick" id="qK">Arah Kiblat</div>
+  <div class="qtop"><b id="qDeg">–</b><span id="qCard">–</span></div>
+  <div class="mute" id="qSub">–</div>
+  <div class="qwrap">
+   <svg viewBox="-150 -150 300 300" role="img" aria-label="Kompas kiblat">
+    <circle r="146" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+    <g id="qDial" class="qdial"><g id="qTicks"></g>
+     <g id="qMark"><line x1="0" y1="0" x2="0" y2="-96" stroke="#c9a24a" stroke-width="5" stroke-linecap="round"/>
+      <g transform="translate(0,-112)"><rect x="-13" y="-13" width="26" height="26" rx="3" fill="#111"/><rect x="-13" y="-7" width="26" height="4" fill="#d7b56d"/><rect x="-13" y="-13" width="26" height="26" rx="3" fill="none" stroke="#d7b56d" stroke-width="2"/></g></g>
+     <polygon points="0,-82 7,0 0,8 -7,0" fill="var(--red)" opacity=".85"/><polygon points="0,82 7,0 0,-8 -7,0" fill="var(--mute)" opacity=".5"/>
+    </g>
+    <polygon points="0,-150 -10,-132 10,-132" fill="var(--navy2)" id="qLub"/>
+    <circle r="9" fill="var(--navy2)"/><circle r="3.5" fill="var(--card)"/>
+   </svg>
+  </div>
+  <div class="qhint" id="qHint"></div>
+  <p class="mute" id="qHow" style="text-align:center;margin:6px 0 10px">–</p>
+  <div style="text-align:center"><button class="btn p" id="qLive" type="button">–</button></div>
+  <div class="mute" id="qMsg" style="text-align:center;margin-top:8px;font-size:12.5px"></div>
+ </div>
+ <div class="card" id="khCard">
+  <div class="kick" id="khK">Khutbah Jumaat</div>
+  <h2 id="khT" style="margin-top:4px">–</h2>
+  <div class="pill" id="khD" style="margin-top:8px">–</div>
+  <p id="khSum" style="font-size:15px;line-height:1.65;margin:12px 0">–</p>
+  <div class="row"><a class="lnk p" id="khPdf" href="#" target="_blank" rel="noopener">–</a><a class="lnk" id="khJawi" href="#" target="_blank" rel="noopener">Jawi ↗</a><a class="lnk" href="https://www.islam.gov.my/ms/e-khutbah" target="_blank" rel="noopener">e-Khutbah JAKIM ↗</a></div>
+  <p class="mute" id="khN" style="font-size:12.5px;margin:10px 0 0">–</p>
+ </div>
+ <div class="card"><details><summary id="abT">Perihal & sumber data</summary><ul id="abL" style="padding-left:18px;margin:10px 0 0"></ul></details></div>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:0}
+.tab{border:0;background:none;border-radius:18px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:11.5px;font-weight:800;line-height:1.1;text-align:center;min-height:56px}
+.tab svg{width:24px;height:24px}
+.tab.on{background:var(--chip);color:var(--navy2);box-shadow:inset 0 3px 0 #f5b301}
+.sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:30}
+.sheet.on{display:flex}
+.panel{background:var(--card);width:min(600px,100%);max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:24px}}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.x{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:18px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{border:2px solid transparent;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;color:#fff}
+.cats button.on{border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14.5px;min-height:44px;margin-bottom:8px}
+.chk input{width:22px;height:22px}
+.acts{display:flex;gap:10px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;z-index:40;max-width:90vw;box-shadow:0 10px 30px #0005;opacity:0;visibility:hidden;transition:opacity .25s}
+#toast.on{opacity:1;visibility:visible}
+</style>
+<nav class="tabs" aria-label="Menu utama">
+ <div class="wrap" id="tabs">
+  <button class="tab on" type="button" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Utama</span></button>
+  <button class="tab" type="button" data-t="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Kalendar</span></button>
+  <button class="tab" type="button" data-t="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg><span>Agenda</span></button>
+  <button class="tab" type="button" data-t="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg><span>Cuti Umum</span></button>
+  <button class="tab" type="button" data-t="school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/></svg><span>Sekolah KPM</span></button>
+  <button class="tab" type="button" data-t="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Lagi</span></button>
+ </div>
+</nav>
+
+<div class="sheet" id="srSheet" role="dialog" aria-modal="true" aria-label="Cari">
+ <div class="panel">
+  <div class="ph"><h2 id="srT">Cari</h2><button class="x" type="button" data-close>✕</button></div>
+  <div class="f"><input id="srQ" type="search" placeholder="Raya, Krismas, cuti penggal, acara…" autocomplete="off"></div>
+  <div id="srR"></div>
+ </div>
+</div>
+<div class="sheet" id="evSheet" role="dialog" aria-modal="true" aria-labelledby="evT">
+ <form class="panel" id="evForm">
+  <div class="ph"><h2 id="evT">Acara baharu</h2><button class="x" type="button" data-close>✕</button></div>
+  <div class="f"><label for="evTitle" id="lbTitle">Tajuk</label><input id="evTitle" required maxlength="80"></div>
+  <div class="f"><label for="evDesc" id="lbDesc">Keterangan</label><textarea id="evDesc" maxlength="300"></textarea></div>
+  <label class="chk"><input type="checkbox" id="evAll" checked> <span id="lbAll">Sepanjang hari</span></label>
+  <div class="two"><div class="f"><label for="evStart" id="lbStart">Mula</label><input type="date" id="evStart" required></div><div class="f"><label for="evEnd" id="lbEnd">Tamat</label><input type="date" id="evEnd"></div></div>
+  <div class="two" id="timeRow" hidden><div class="f"><label for="evTs" id="lbTs">Masa mula</label><input type="time" id="evTs" value="09:00"></div><div class="f"><label for="evTe" id="lbTe">Masa tamat</label><input type="time" id="evTe" value="10:00"></div></div>
+  <div class="f"><label id="lbCat">Kategori</label><div class="cats" id="cats"></div></div>
+  <div class="two"><div class="f"><label for="evRep" id="lbRep">Ulang</label><select id="evRep"></select></div><div class="f"><label for="evRem" id="lbRemE">Peringatan</label><select id="evRem"></select></div></div>
+  <div class="acts"><button class="btn" type="button" id="evDel" hidden>Padam</button><button class="btn" type="button" data-close id="evCancel">Batal</button><button class="btn p" type="submit" id="evSave">Simpan</button></div>
+ </form>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const STATES={JHR:"Johor",KDH:"Kedah",KTN:"Kelantan",MLK:"Melaka",NSN:"Negeri Sembilan",PHG:"Pahang",PRK:"Perak",PLS:"Perlis",PNG:"Pulau Pinang",SBH:"Sabah",SWK:"Sarawak",SGR:"Selangor",TRG:"Terengganu",KUL:"W.P. Kuala Lumpur",PJY:"W.P. Putrajaya",LBN:"W.P. Labuan"};
+const FRISAT=["KTN","TRG"];
+const GRP_A=["KDH","KTN","TRG"];
+const ZONES=[
+["JHR01","Pulau Aur & Pulau Pemanggil",2.45,104.52,"JHR"],["JHR02","Johor Bahru, Kota Tinggi, Mersing, Kulai",1.49,103.74,"JHR"],["JHR03","Kluang, Pontian",2.03,103.32,"JHR"],["JHR04","Batu Pahat, Muar, Segamat, Gemas",1.85,102.93,"JHR"],
+["KDH01","Kota Setar, Kubang Pasu, Pokok Sena",6.12,100.37,"KDH"],["KDH02","Kuala Muda, Yan, Pendang",5.65,100.49,"KDH"],["KDH03","Padang Terap, Sik",6.25,100.62,"KDH"],["KDH04","Baling",5.68,100.92,"KDH"],["KDH05","Bandar Baharu, Kulim",5.37,100.56,"KDH"],["KDH06","Langkawi",6.35,99.8,"KDH"],["KDH07","Puncak Gunung Jerai",5.79,100.43,"KDH"],
+["KTN01","Kota Bharu, Bachok, Pasir Puteh, Tumpat, Pasir Mas, Tanah Merah, Machang, Kuala Krai",6.13,102.24,"KTN"],["KTN02","Gua Musang, Jeli, Lojing",4.88,101.97,"KTN"],
+["MLK01","Seluruh Melaka",2.19,102.25,"MLK"],
+["NGS01","Tampin, Jempol",2.47,102.23,"NSN"],["NGS02","Jelebu, Kuala Pilah, Rembau",2.74,102.25,"NSN"],["NGS03","Port Dickson, Seremban",2.72,101.94,"NSN"],
+["PHG01","Pulau Tioman",2.79,104.17,"PHG"],["PHG02","Kuantan, Pekan, Muadzam Shah",3.81,103.33,"PHG"],["PHG03","Jerantut, Temerloh, Maran, Bera, Chenor, Jengka",3.45,102.42,"PHG"],["PHG04","Bentong, Lipis, Raub",3.52,101.91,"PHG"],["PHG05","Genting Sempah, Janda Baik, Bukit Tinggi",3.4,101.8,"PHG"],["PHG06","Cameron Highlands, Genting Highlands, Bukit Fraser",4.47,101.38,"PHG"],["PHG07","Rompin",2.8,103.48,"PHG"],
+["PLS01","Kangar, Padang Besar, Arau",6.44,100.2,"PLS"],
+["PNG01","Seluruh Pulau Pinang",5.41,100.33,"PNG"],
+["PRK01","Tapah, Slim River, Tanjung Malim",4.2,101.26,"PRK"],["PRK02","Kuala Kangsar, Sg. Siput, Ipoh, Batu Gajah, Kampar",4.6,101.08,"PRK"],["PRK03","Lenggong, Pengkalan Hulu, Grik",5.42,101.13,"PRK"],["PRK04","Temengor, Belum",5.55,101.33,"PRK"],["PRK05","Teluk Intan, Bagan Datuk, Seri Iskandar, Lumut, Sitiawan, Pangkor",4.02,101.02,"PRK"],["PRK06","Selama, Taiping, Bagan Serai, Parit Buntar",4.85,100.74,"PRK"],["PRK07","Bukit Larut",4.86,100.8,"PRK"],
+["SBH01","Sandakan (Timur), Sukau",5.84,118.12,"SBH"],["SBH02","Beluran, Telupid, Pinangah, Sandakan (Barat)",5.89,117.55,"SBH"],["SBH03","Lahad Datu, Kunak, Semporna, Tawau (Timur)",5.03,118.33,"SBH"],["SBH04","Tawau, Balong, Merotai, Kalabakan",4.25,117.89,"SBH"],["SBH05","Kudat, Kota Marudu, Pitas, Pulau Banggi",6.88,116.84,"SBH"],["SBH06","Gunung Kinabalu",6.07,116.56,"SBH"],["SBH07","Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar, Putatan",5.98,116.07,"SBH"],["SBH08","Keningau, Tambunan, Nabawan, Pensiangan",5.34,116.16,"SBH"],["SBH09","Beaufort, Kuala Penyu, Sipitang, Tenom, Membakut",5.35,115.75,"SBH"],
+["SGR01","Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam",3.07,101.52,"SGR"],["SGR02","Kuala Selangor, Sabak Bernam",3.34,101.25,"SGR"],["SGR03","Klang, Kuala Langat",3.04,101.44,"SGR"],
+["SWK01","Limbang, Lawas, Sundar, Trusan",4.75,115.01,"SWK"],["SWK02","Miri, Niah, Bekenu, Sibuti, Marudi",4.4,113.99,"SWK"],["SWK03","Bintulu, Belaga, Tatau, Sebauh",3.17,113.04,"SWK"],["SWK04","Sibu, Mukah, Dalat, Kanowit, Kapit",2.29,111.83,"SWK"],["SWK05","Sarikei, Matu, Julau, Daro, Bintangor",2.13,111.52,"SWK"],["SWK06","Sri Aman, Lubok Antu, Betong, Saratok",1.24,111.46,"SWK"],["SWK07","Serian, Simunjan, Samarahan, Sebuyau",1.17,110.57,"SWK"],["SWK08","Kuching, Bau, Lundu, Sematan",1.55,110.34,"SWK"],["SWK09","Zon Khas (Kampung Patarikan)",4.95,115.38,"SWK"],
+["TRG01","Kuala Terengganu, Marang, Kuala Nerus",5.33,103.14,"TRG"],["TRG02","Besut, Setiu",5.7,102.57,"TRG"],["TRG03","Hulu Terengganu",5.07,103.01,"TRG"],["TRG04","Dungun, Kemaman",4.76,103.42,"TRG"],
+["WLY01","Kuala Lumpur, Putrajaya",3.14,101.69,"KUL"],["WLY02","Labuan",5.28,115.24,"LBN"]];
+const zoneOf=c=>ZONES.find(z=>z[0]===c);
+const zonesFor=s=>ZONES.filter(z=>z[4]===s||(s==="PJY"&&z[0]==="WLY01"));
+
+// Cuti umum: [tarikh, nama, negeri, anggaran]
+const HOL=[
+["2026-12-24","Christmas Eve","SBH"],["2026-12-25","Hari Krismas","ALL"],
+["2027-01-01","Tahun Baharu","ALL-JHR,KDH,KTN,PLS,TRG"],
+["2027-01-06","Israk & Mikraj","KDH,NSN,PLS,TRG",1],
+["2027-01-14","Hari Keputeraan Yang di-Pertuan Besar N. Sembilan","NSN"],
+["2027-01-22","Thaipusam","KUL,PJY,JHR,NSN,PRK,PNG,SGR"],
+["2027-02-01","Hari Wilayah Persekutuan","KUL,LBN,PJY"],
+["2027-02-06","Tahun Baharu Cina","ALL"],["2027-02-07","Tahun Baharu Cina (Hari Kedua)","ALL"],
+["2027-02-08","Awal Ramadan","JHR,KDH,MLK",1],
+["2027-02-20","Hari Pengisytiharan Tarikh Kemerdekaan","MLK"],
+["2027-02-24","Nuzul Al-Quran","KUL,LBN,PJY,KTN,PHG,PRK,PLS,PNG,SGR,TRG",1],
+["2027-03-04","Ulang Tahun Pertabalan Sultan Terengganu","TRG"],
+["2027-03-10","Hari Raya Aidilfitri","ALL",1],["2027-03-11","Hari Raya Aidilfitri (Hari Kedua)","ALL",1],["2027-03-12","Hari Raya Aidilfitri (Hari Ketiga)","MLK",1],
+["2027-03-23","Hari Keputeraan Sultan Johor","JHR"],
+["2027-03-26","Good Friday","SBH,SWK"],
+["2027-03-30","Hari Jadi Yang di-Pertua Negeri Sabah","SBH"],
+["2027-04-26","Hari Keputeraan Sultan Terengganu","TRG"],
+["2027-05-01","Hari Pekerja","ALL"],
+["2027-05-16","Hari Arafah","KTN,TRG",1],
+["2027-05-17","Hari Raya Aidiladha","ALL",1],["2027-05-17","Hari Keputeraan Raja Perlis","PLS"],
+["2027-05-18","Hari Raya Aidiladha (Hari Kedua)","KTN,TRG,KDH,PLS",1],
+["2027-05-20","Hari Wesak","ALL"],
+["2027-05-22","Hari Hol Almarhum Sultan Ahmad Shah","PHG"],
+["2027-05-30","Pesta Kaamatan","SBH,LBN"],["2027-05-31","Pesta Kaamatan (Hari Kedua)","SBH,LBN"],
+["2027-06-01","Hari Gawai Dayak","SWK"],["2027-06-02","Hari Gawai Dayak (Hari Kedua)","SWK"],
+["2027-06-06","Awal Muharam","ALL",1],
+["2027-06-07","Hari Keputeraan Yang di-Pertuan Agong","ALL"],
+["2027-06-20","Hari Keputeraan Sultan Kedah","KDH"],
+["2027-07-07","Hari Tapak Warisan Dunia George Town","PNG"],
+["2027-07-10","Hari Jadi Yang di-Pertua Negeri P. Pinang","PNG"],
+["2027-07-11","Hari Hol Almarhum Sultan Iskandar","JHR",1],
+["2027-07-22","Hari Kemerdekaan Sarawak","SWK"],
+["2027-07-30","Hari Keputeraan Sultan Pahang","PHG"],
+["2027-08-15","Maulidur Rasul","ALL",1],
+["2027-08-24","Hari Jadi Yang di-Pertua Negeri Melaka","MLK"],
+["2027-08-31","Hari Kebangsaan","ALL"],
+["2027-09-16","Hari Malaysia","ALL"],
+["2027-09-29","Hari Keputeraan Sultan Kelantan","KTN"],["2027-09-30","Hari Keputeraan Sultan Kelantan (Hari Kedua)","KTN"],
+["2027-10-09","Hari Jadi Yang di-Pertua Negeri Sarawak","SWK"],
+["2027-10-28","Hari Deepavali","ALL-SWK"],
+["2027-11-05","Hari Keputeraan Sultan Perak","PRK"],
+["2027-12-11","Hari Keputeraan Sultan Selangor","SGR"],
+["2027-12-24","Christmas Eve","SBH"],["2027-12-25","Hari Krismas","ALL"],
+["2027-12-26","Israk & Mikraj","KDH,NSN,PLS,TRG",1]];
+
+// Cuti sekolah KPM: [mula, tamat, nama, negeri ("A","B", atau senarai)]
+const SCH=[
+["2026-12-04","2026-12-31","Cuti Akhir Persekolahan 2026","A"],
+["2026-12-05","2026-12-31","Cuti Akhir Persekolahan 2026","B"],
+["2027-02-08","2027-02-11","Cuti Tambahan KPM (Tahun Baharu Cina)","KTN,TRG"],
+["2027-02-09","2027-02-11","Cuti Tambahan KPM (Tahun Baharu Cina)","KDH"],
+["2027-02-05","2027-02-12","Cuti Tambahan KPM (Tahun Baharu Cina)","B"],
+["2027-03-05","2027-03-13","Cuti Penggal 1","A"],
+["2027-03-14","2027-03-14","Cuti Tambahan KPM (Aidilfitri)","A"],
+["2027-03-06","2027-03-14","Cuti Penggal 1","B"],
+["2027-05-17","2027-05-19","Cuti Tambahan KPM (Aidiladha)","KTN,TRG"],
+["2027-05-16","2027-05-19","Cuti Tambahan KPM (Aidiladha)","KDH"],
+["2027-05-18","2027-05-19","Cuti Tambahan KPM (Aidiladha)","B"],
+["2027-05-21","2027-05-21","Cuti Tambahan KPM (Wesak)","B"],
+["2027-05-21","2027-06-05","Cuti Pertengahan Tahun","A"],
+["2027-05-22","2027-06-06","Cuti Pertengahan Tahun","B"],
+["2027-08-27","2027-09-04","Cuti Penggal 2","A"],
+["2027-08-28","2027-09-05","Cuti Penggal 2","B"],
+["2027-10-27","2027-10-27","Cuti Tambahan KPM (Deepavali)","A"],
+["2027-10-27","2027-10-29","Cuti Tambahan KPM (Deepavali)","JHR,MLK,NSN,PHG,PRK,PLS,PNG,SBH,SGR,KUL,PJY,LBN"],
+["2027-10-28","2027-10-28","Cuti Tambahan KPM (Deepavali)","SWK"],
+["2027-12-03","2027-12-31","Cuti Akhir Persekolahan 2027","A"],
+["2027-12-04","2027-12-31","Cuti Akhir Persekolahan 2027","B"]];
+const DATA_FROM="2026-12-01",DATA_TO="2027-12-31";
+const VERSES={
+ subuh:{ms:["Selepas Subuh · Mulakan hari dengan mengingati Allah","Dirikanlah solat untuk mengingati-Ku."],en:["After Fajr · Begin the day remembering Allah","Establish prayer for My remembrance."],ar:"وَأَقِمِ الصَّلَاةَ لِذِكْرِي",ref:"Taha · 20:14"},
+ zohor:{ms:["Selepas Zohor · Peliharalah solat","Peliharalah segala solat, dan solat yang pertengahan."],en:["After Dhuhr · Guard your prayers","Guard the prayers, and the middle prayer."],ar:"حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ",ref:"al-Baqarah · 2:238"},
+ asar:{ms:["Selepas Asar · Solat pada waktunya","Sesungguhnya solat itu kewajipan yang ditentukan waktunya atas orang-orang beriman."],en:["After Asr · Prayer at its time","Prayer is a duty upon the believers at set times."],ar:"إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا",ref:"an-Nisa’ · 4:103"},
+ maghrib:{ms:["Selepas Maghrib · Bertasbihlah","Maka bertasbihlah kepada Allah pada waktu petang dan waktu pagi."],en:["After Maghrib · Glorify Allah","So glorify Allah in the evening and in the morning."],ar:"فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ",ref:"ar-Rum · 30:17"},
+ isyak:{ms:["Selepas Isyak · Jaga hubungan dengan Allah","Mohonlah pertolongan dengan sabar dan solat."],en:["After Isha · Stay close to Allah","Seek help through patience and prayer."],ar:"وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ",ref:"al-Baqarah · 2:45"}
+};
+const KHUTBAH={date:"2026-12-18",title:{ms:"Takwa Dihayati, Generasi Diberkati",en:"Taqwa Lived, a Blessed Generation"},
+ sum:{ms:"Khutbah ini mengingatkan bahawa warisan sebenar seseorang bukanlah harta, tetapi kesan amal yang ditinggalkan selepas dia tiada. Takwa tidak diwarisi melalui keturunan, sebaliknya disemai dalam keluarga melalui didikan, teladan dan doa, seperti nasihat Luqman kepada anaknya supaya bersolat, menyuruh kebaikan, mencegah kemungkaran dan bersabar (Luqman: 17). Harta pula ialah amanah, jadi keluarga perlu dididik menunaikan zakat, bersedekah dan berwakaf. Sempena hujung tahun, jemaah diajak bermuhasabah dan menyemak kewajipan zakat, kerana yang terus memberi pahala selepas mati ialah sedekah jariah, ilmu yang bermanfaat dan anak soleh yang mendoakan (hadis riwayat Muslim).",
+ en:"This sermon reminds us that a person's true legacy is not wealth but the good deeds left behind. Taqwa is not inherited by blood; it is planted in the family through upbringing, example and prayer, as in Luqman's advice to his son to pray, enjoin good, forbid wrong and be patient (Luqman: 17). Wealth is a trust, so families should be taught to pay zakat, give charity and make waqf. As the year ends, worshippers are urged to reflect and check their zakat obligations, since what keeps rewarding a person after death is ongoing charity, beneficial knowledge and a righteous child who prays for them (narrated by Muslim)."},
+ pdf:"https://www.islam.gov.my/images/KHUTBAH_JUMAAT_18_DISEMBER_2026_-_TAKWA_DIHAYATI_GENERASI_DIBERKATI.pdf",
+ jawi:"https://www.islam.gov.my/images/JAWI_KHUTBAH_JUMAAT_18_DISEMBER_2026_-_TAKWA_DIHAYATI_GENERASI_DIBERKATI.pdf"};
+
+const TX={
+ms:{months:["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"],days:["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"],dow:["AHD","ISN","SEL","RAB","KHA","JUM","SAB"],
+pr:{imsak:"Imsak",subuh:"Subuh",syuruk:"Syuruk",dhuha:"Dhuha",zohor:"Zohor",asar:"Asar",maghrib:"Maghrib",isyak:"Isyak"},
+today:"Hari Ini",next:"SOLAT SETERUSNYA",left:"Baki masa",cur:"Waktu semasa",tmr:"esok",extra:"· = Tambahan (Imsak, Syuruk, Dhuha)",
+srcApi:z=>`Sumber rasmi: JAKIM e-Solat (${z})`,srcCalc:z=>`Kiraan kaedah JAKIM (${z}) · anggaran ±1–2 minit; data rasmi dimuat bila di-host`,upd:"Dikemas kini",
+grp:g=>"Kumpulan "+g,nextPH:"Cuti umum seterusnya",nextSC:"Cuti sekolah seterusnya",nextIs:"Perayaan / hari Islam seterusnya",stat:"Status sekolah hari ini",
+inN:n=>n===0?"Hari ini":n===1?"Esok":"Lagi "+n+" hari",ongoing:"Sedang berlangsung",done:"Selesai",dur:n=>n+" hari",
+stHol:"🏖️ Cuti sekolah",stPH:"🎉 Cuti umum",stWk:"🛋️ Hujung minggu",stSch:"🎒 Hari persekolahan",
+openCal:"Buka Kalendar",month:"Bulan",year:"Tahun",ph:"Cuti umum",sc:"Cuti sekolah",wk:"Hujung minggu",fs:"Jumaat & Sabtu",ss:"Sabtu & Ahad",range:"Data cuti hanya untuk Dis 2026 – Dis 2027.",
+addEv:"＋ Acara",noHol:"Bukan hari cuti.",est:"anggaran",allDay:"Sepanjang hari",
+agT:"Agenda saya",agEmpty:"Tiada acara lagi. Tekan ＋ Acara untuk tambah.",phT:"Cuti Umum",scT:"Sekolah KPM",scOpen:"Sesi 2027 bermula 4 Januari 2027",
+set:"Tetapan",state:"Negeri",zone:"Zon waktu solat JAKIM",gps:"📍 Kesan zon terdekat (GPS)",gpsNote:"GPS hanya digunakan selepas anda beri kebenaran.",gpsing:"Mengesan lokasi…",gpsFail:"Lokasi tak dapat dikesan di sini. Sila pilih negeri dan zon secara manual.",gpsOk:(s,z)=>`Dikesan: ${s} · ${z}`,
+lang:"Bahasa",theme:"Tema",themes:["Auto","Cerah","Gelap"],remL:"Peringatan solat",remOpts:["Tutup","Tepat pada waktu","5 minit sebelum","10 minit sebelum","15 minit sebelum"],hOffL:"Laras tarikh Hijrah",hOffs:["−2 hari","−1 hari","0","+1 hari"],remNote:"Peringatan berfungsi semasa aplikasi dibuka. Azan tidak dimainkan secara automatik.",
+newEv:"Acara baharu",editEv:"Ubah acara",title:"Tajuk",desc:"Keterangan",start:"Mula",end:"Tamat",ts:"Masa mula",te:"Masa tamat",cat:"Kategori",rep:"Ulang",remE:"Peringatan",cancel:"Batal",save:"Simpan",del:"Padam",
+cats:["Peribadi","Kerja","Keluarga","Perjalanan","Kesihatan","Lain-lain"],reps:["Tiada","Harian","Mingguan","Bulanan","Tahunan"],rems:["Tiada","Pada masa acara","15 minit sebelum","1 jam sebelum","1 hari sebelum"],
+saved:"Acara disimpan",deleted:"Acara dipadam",nowPray:p=>`Telah masuk waktu ${p}`,soonPray:(p,m)=>`${m} minit lagi masuk waktu ${p}`,evRem:t=>`Peringatan: ${t}`,
+sr:"Cari",srNone:"Tiada padanan.",
+vK:"Tazkirah waktu solat",
+khK:"Khutbah Jumaat",khN:"Ringkasan khutbah JAKIM (Wilayah Persekutuan). Negeri lain mungkin membaca khutbah berbeza; sila rujuk jabatan agama negeri atau masjid setempat.",khPdf:"Teks penuh ↗",
+qK:"Arah Kiblat",qFromN:"dari Utara, ikut arah jam",qDist:km=>`≈ ${km.toLocaleString("ms-MY")} km ke Kaabah`,qSrcG:"lokasi GPS",qSrcZ:z=>`pusat zon ${z}`,
+qHowStatic:"Halakan U ke arah Utara sebenar; ikon Kaabah tunjuk arah kiblat. Atau hidupkan kompas, letak telefon rata dan pusing sehingga Kaabah di bawah segi tiga.",qLive:"📱 Hidupkan kompas",qLiveOn:"📱 Kompas aktif",qNo:"Sensor kompas tak dapat diakses di sini (contohnya pratonton Claude atau komputer). Buka di telefon melalui pautan GitHub Pages.",qL:d=>`↺ Pusing ke kiri ${d}°`,qR:d=>`↻ Pusing ke kanan ${d}°`,qOk:"✓ Anda menghadap kiblat",qCal:"Jika arah tak stabil, gerakkan telefon dalam bentuk angka 8. Jauhkan dari magnet dan besi.",dirs:["Utara","Timur Laut","Timur","Tenggara","Selatan","Barat Daya","Barat","Barat Laut"],
+about:"Perihal & sumber data",aboutL:["Cuti umum: Hari Kelepasan Am 2027, Jabatan Perdana Menteri (kabinet.gov.my). Tarikh cuti Islam ialah anggaran, tertakluk kepada rukyah.","Cuti ganti dikira automatik mengikut hujung minggu negeri (Jumaat–Sabtu untuk Kelantan & Terengganu).","Cuti sekolah: Kalendar Akademik 2027 KPM. Kumpulan A: Kedah, Kelantan, Terengganu. Kumpulan B: negeri lain.","Waktu solat: JAKIM e-Solat melalui waktusolat.app bila boleh disambung; jika tidak, dikira dengan kaedah JAKIM (Subuh 18°, Isyak 18°). Dhuha = Syuruk + 28 minit.","Tarikh Hijrah ialah anggaran; laraskan dalam Tetapan jika berbeza dengan takwim JAKIM.","Acara peribadi disimpan dalam pelayar anda sahaja."]},
+en:{months:["January","February","March","April","May","June","July","August","September","October","November","December"],days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],dow:["SUN","MON","TUE","WED","THU","FRI","SAT"],
+pr:{imsak:"Imsak",subuh:"Fajr",syuruk:"Sunrise",dhuha:"Dhuha",zohor:"Dhuhr",asar:"Asr",maghrib:"Maghrib",isyak:"Isha"},
+today:"Today",next:"NEXT PRAYER",left:"Time left",cur:"Current",tmr:"tomorrow",extra:"· = Extra (Imsak, Sunrise, Dhuha)",
+srcApi:z=>`Official source: JAKIM e-Solat (${z})`,srcCalc:z=>`JAKIM method calculation (${z}) · approx. ±1–2 min; official data loads when hosted`,upd:"Updated",
+grp:g=>"Group "+g,nextPH:"Next public holiday",nextSC:"Next school holiday",nextIs:"Next Islamic day",stat:"School status today",
+inN:n=>n===0?"Today":n===1?"Tomorrow":"In "+n+" days",ongoing:"Ongoing",done:"Done",dur:n=>n+" days",
+stHol:"🏖️ School holiday",stPH:"🎉 Public holiday",stWk:"🛋️ Weekend",stSch:"🎒 School day",
+openCal:"Open calendar",month:"Month",year:"Year",ph:"Public holiday",sc:"School holiday",wk:"Weekend",fs:"Fri & Sat",ss:"Sat & Sun",range:"Holiday data covers Dec 2026 – Dec 2027 only.",
+addEv:"＋ Event",noHol:"Not a holiday.",est:"tentative",allDay:"All day",
+agT:"My agenda",agEmpty:"No events yet. Tap ＋ Event to add one.",phT:"Public holidays",scT:"MOE schools",scOpen:"The 2027 session starts on 4 January 2027",
+set:"Settings",state:"State",zone:"JAKIM prayer zone",gps:"📍 Detect nearest zone (GPS)",gpsNote:"GPS is only used after you allow it.",gpsing:"Detecting location…",gpsFail:"Location unavailable here. Please pick state and zone manually.",gpsOk:(s,z)=>`Detected: ${s} · ${z}`,
+lang:"Language",theme:"Theme",themes:["Auto","Light","Dark"],remL:"Prayer reminders",remOpts:["Off","At prayer time","5 min before","10 min before","15 min before"],hOffL:"Hijri date adjustment",hOffs:["−2 days","−1 day","0","+1 day"],remNote:"Reminders work while the app is open. Azan does not play automatically.",
+newEv:"New event",editEv:"Edit event",title:"Title",desc:"Description",start:"Start",end:"End",ts:"Start time",te:"End time",cat:"Category",rep:"Repeat",remE:"Reminder",cancel:"Cancel",save:"Save",del:"Delete",
+cats:["Personal","Work","Family","Travel","Health","Other"],reps:["None","Daily","Weekly","Monthly","Yearly"],rems:["None","At event time","15 min before","1 hour before","1 day before"],
+saved:"Event saved",deleted:"Event deleted",nowPray:p=>`It is now time for ${p}`,soonPray:(p,m)=>`${p} in ${m} minutes`,evRem:t=>`Reminder: ${t}`,
+sr:"Search",srNone:"No matches.",
+vK:"Prayer-time reminder",
+khK:"Friday sermon",khN:"Summary of the JAKIM sermon (Federal Territories). Other states may read a different sermon; check your state religious department or local mosque.",khPdf:"Full text ↗",
+qK:"Qibla direction",qFromN:"from North, clockwise",qDist:km=>`≈ ${km.toLocaleString("en-GB")} km to the Kaaba`,qSrcG:"GPS location",qSrcZ:z=>`centre of zone ${z}`,
+qHowStatic:"Point N to true North; the Kaaba icon shows the Qibla. Or turn on the compass, lay the phone flat and turn until the Kaaba is under the triangle.",qLive:"📱 Turn on compass",qLiveOn:"📱 Compass on",qNo:"The compass sensor is not available here (for example the Claude preview or a computer). Open it on your phone via the GitHub Pages link.",qL:d=>`↺ Turn left ${d}°`,qR:d=>`↻ Turn right ${d}°`,qOk:"✓ You are facing the Qibla",qCal:"If the direction jumps, move your phone in a figure 8. Keep away from magnets and metal.",dirs:["North","Northeast","East","Southeast","South","Southwest","West","Northwest"],
+about:"About & data sources",aboutL:["Public holidays: 2027 Public Holidays, Prime Minister's Department (kabinet.gov.my). Islamic dates are tentative, subject to moon sighting.","Replacement holidays follow each state's weekend (Fri–Sat for Kelantan & Terengganu).","School holidays: MOE 2027 Academic Calendar. Group A: Kedah, Kelantan, Terengganu. Group B: other states.","Prayer times: JAKIM e-Solat via waktusolat.app when reachable; otherwise calculated with the JAKIM method (Fajr 18°, Isha 18°). Dhuha = Sunrise + 28 minutes.","Hijri dates are approximate; adjust in Settings if they differ from the JAKIM calendar.","Personal events are stored only in your browser."]}};
+const CATC=["#3b6ef5","#0f9d8a","#e0662b","#8b5cf6","#e5484d","#6b7280"],REPK=["none","daily","weekly","monthly","yearly"],REMK=[-1,0,15,60,1440];
+const ISLAMIC=/Israk|Ramadan|Nuzul|Aidilfitri|Arafah|Aidiladha|Muharam|Maulidur/;
+const ICON=[[/Krismas|Christmas/,"🎄"],[/Tahun Baharu Cina/,"🧧"],[/Tahun Baharu/,"🎆"],[/Aidilfitri/,"🌙"],[/Aidiladha|Arafah/,"🐐"],[/Israk|Nuzul|Ramadan|Muharam|Maulidur/,"🕌"],[/Deepavali/,"🪔"],[/Wesak/,"🪷"],[/Thaipusam/,"🙏"],[/Kebangsaan|Malaysia|Kemerdekaan/,"🇲🇾"],[/Kaamatan|Gawai/,"🌾"],[/Pekerja/,"🛠️"],[/Keputeraan|Jadi|Pertabalan|Hol/,"👑"]];
+const iconFor=n=>(ICON.find(([r])=>r.test(n))||[0,"🎉"])[1];
+
+// ---------- util ----------
+const $=i=>document.getElementById(i);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const dayDiff=(a,b)=>Math.round((a-b)/864e5);
+let S={state:"NSN",zone:"NGS03",lang:"ms",theme:"auto",rem:-1,hOff:-1,lat:null,lng:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem("kal-ms")||"{}"))}catch(e){}
+if(S.hOff==null)S.hOff=-1;
+let EV=[];try{EV=JSON.parse(localStorage.getItem("kal-ev")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("kal-ms",JSON.stringify(S))}catch(e){}};
+const saveEv=()=>{try{localStorage.setItem("kal-ev",JSON.stringify(EV))}catch(e){}};
+const T=()=>TX[S.lang];
+let V={tab:"home",view:"m",cur:new Date(today().getFullYear(),today().getMonth(),1),sel:today(),editId:null,cat:0};
+const fmtD=d=>T().days[d.getDay()]+", "+d.getDate()+" "+T().months[d.getMonth()]+" "+d.getFullYear();
+const fmtS=d=>d.getDate()+" "+T().months[d.getMonth()]+" "+d.getFullYear();
+const loc=()=>S.lang==="ms"?"ms-MY":"en-GB";
+const hijri=d=>{try{return new Intl.DateTimeFormat(loc()+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(addD(d,+S.hOff)).replace(/\s*(AH|H)$/,"")+"H"}catch(e){return""}};
+let hdF;try{hdF=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric"})}catch(e){}
+const hDay=d=>{try{return hdF?hdF.format(addD(d,+S.hOff)):""}catch(e){return""}};
+const hMonth=d=>{try{return new Intl.DateTimeFormat(loc()+"-u-ca-islamic-umalqura",{month:"long",year:"numeric"}).format(addD(d,+S.hOff)).replace(/\s*(AH|H)$/,"")}catch(e){return""}};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3500)}
+function notify(m){toast(m);try{if("Notification"in window&&Notification.permission==="granted")new Notification("Kalendar Malaysia",{body:m})}catch(e){}}
+
+// ---------- cuti ----------
+const inSt=(spec,s)=>spec==="ALL"||(spec.startsWith("ALL-")?!spec.slice(4).split(",").includes(s):spec.split(",").includes(s));
+const inSc=(spec,s)=>spec==="A"?GRP_A.includes(s):spec==="B"?!GRP_A.includes(s):spec.split(",").includes(s);
+const grpOf=s=>GRP_A.includes(s)?"A":"B";
+const cache={};
+function hols(s){if(cache["h"+s])return cache["h"+s];const m={},add=(k,o)=>(m[k]=m[k]||[]).push(o);
+ HOL.forEach(h=>inSt(h[2],s)&&add(h[0],{n:h[1],t:!!h[3]}));
+ const fs=FRISAT.includes(s),rest=d=>fs?d.getDay()===5||d.getDay()===6:d.getDay()===0||d.getDay()===6,trig=d=>fs?rest(d):d.getDay()===0;
+ Object.keys(m).sort().forEach(k=>{const d=parse(k);if(!trig(d))return;let n=addD(d,1);while(rest(n)||m[ymd(n)])n=addD(n,1);add(ymd(n),{n:(S.lang==="ms"?"Cuti Ganti: ":"Replacement: ")+m[k][0].n,t:true,g:1})});
+ return cache["h"+s]=m}
+function school(s){if(cache["s"+s])return cache["s"+s];const m={};
+ SCH.forEach(r=>{if(!inSc(r[3],s))return;for(let d=parse(r[0]);ymd(d)<=r[1];d=addD(d,1)){const k=ymd(d);(m[k]=m[k]||[]);if(!m[k].includes(r[2]))m[k].push(r[2])}});
+ return cache["s"+s]=m}
+const clearCache=()=>{for(const k in cache)delete cache[k]};
+const isWk=(s,d)=>FRISAT.includes(s)?d.getDay()===5||d.getDay()===6:d.getDay()===0||d.getDay()===6;
+const schRanges=s=>SCH.filter(r=>inSc(r[3],s));
+
+// ---------- acara ----------
+function occurs(e,d){const st=parse(e.start),en=parse(e.end||e.start),len=dayDiff(en,st);if(d<st)return false;
+ if(e.rep==="none")return dayDiff(d,st)<=len;
+ for(let b=0;b<=len;b++){const x=addD(d,-b);if(x<st)break;const db=dayDiff(x,st);
+  if(e.rep==="daily"||(e.rep==="weekly"&&db%7===0)||(e.rep==="monthly"&&x.getDate()===st.getDate())||(e.rep==="yearly"&&x.getDate()===st.getDate()&&x.getMonth()===st.getMonth()))return true}
+ return false}
+const evOn=d=>EV.filter(e=>occurs(e,d)).sort((a,b)=>(a.all?"":a.ts).localeCompare(b.all?"":b.ts));
+
+// ---------- waktu solat ----------
+const rad=Math.PI/180,deg=180/Math.PI;
+function calc(date,lat,lng){const y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+ const jd=367*y-Math.floor(7*(y+Math.floor((m+9)/12))/4)+Math.floor(275*m/9)+d+1721013.5+0.5-8/24;
+ const D=jd-2451545,g=(357.529+0.98560028*D)*rad,q=280.459+0.98564736*D;
+ const L=(q+1.915*Math.sin(g)+0.02*Math.sin(2*g))*rad,e=(23.439-0.00000036*D)*rad;
+ const RA=((Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))*deg)/15+24)%24,dec=Math.asin(Math.sin(e)*Math.sin(L));
+ let eqt=q/15-RA;eqt=((eqt%24)+36)%24-12;const noon=12+8-lng/15-eqt,la=lat*rad;
+ const H=a=>Math.acos((Math.sin(a*rad)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec)))*deg/15;
+ const asrA=Math.atan(1/(1+Math.tan(Math.abs(la-dec))))*deg;
+ const h={subuh:noon-H(-18),syuruk:noon-H(-0.833),zohor:noon,asar:noon+H(asrA),maghrib:noon+H(-0.833),isyak:noon+H(-18)},adj={subuh:1,syuruk:-2,zohor:2,asar:2,maghrib:1,isyak:2},o={};
+ for(const k in h)o[k]=Math.round(h[k]*60+adj[k]);o.imsak=o.subuh-10;o.dhuha=o.syuruk+28;return o}
+const SHOW=["imsak","subuh","syuruk","dhuha","zohor","asar","maghrib","isyak"],PRAY=["subuh","zohor","asar","maghrib","isyak"],EXTRA=["imsak","syuruk","dhuha"];
+const hm=m=>pad(Math.floor(m/60)%24)+":"+pad(m%60);
+const api={};let apiOK=null,apiAt=null;
+async function apiMonth(z,y,m){const k=z+"-"+y+"-"+m;if(k in api||apiOK===false)return;api[k]=null;
+ try{const c=new AbortController();setTimeout(()=>c.abort(),6000);
+  const r=await fetch(`https://api.waktusolat.app/v2/solat/${z}?year=${y}&month=${m}`,{signal:c.signal});if(!r.ok)throw 0;
+  const j=await r.json(),toM=t=>{const x=new Date((t+28800)*1000);return x.getUTCHours()*60+x.getUTCMinutes()},out={};
+  (j.prayers||[]).forEach(p=>{const o={subuh:toM(p.fajr),syuruk:toM(p.syuruk),zohor:toM(p.dhuhr),asar:toM(p.asr),maghrib:toM(p.maghrib),isyak:toM(p.isha)};o.imsak=o.subuh-10;o.dhuha=o.syuruk+28;out[p.day]=o});
+  if(!Object.keys(out).length)throw 0;api[k]=out;apiOK=true;apiAt=new Date()}catch(e){apiOK=false}}
+function times(d){const a=api[S.zone+"-"+d.getFullYear()+"-"+(d.getMonth()+1)];if(a&&a[d.getDate()])return{t:a[d.getDate()],off:1};const z=zoneOf(S.zone);return{t:calc(d,z[2],z[3]),off:0}}
+
+// ---------- render: teks tetap ----------
+function applyText(){const t=T();document.documentElement.lang=S.lang;
+ const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ set("hToday",t.today);set("pK",t.next);set("openCal",t.openCal);set("calToday",t.today);
+ $("viewSeg").children[0].textContent=t.month;$("viewSeg").children[1].textContent=t.year;
+ set("lgPH",t.ph);set("lgSC",t.sc);set("lgTD",t.today);set("addEv",t.addEv);set("agAdd",t.addEv);set("agT",t.agT);set("phT",t.phT);set("scT",t.scT);
+ set("setT",t.set);set("lbState",t.state);set("lbZone",t.zone);set("gps",t.gps);set("gpsMsg",t.gpsNote);set("lbLang",t.lang);set("lbTheme",t.theme);set("lbRem",t.remL);set("lbHOff",t.hOffL);set("remNote",t.remNote);
+ [...$("theme").options].forEach((o,i)=>o.textContent=t.themes[i]);[...$("remOff").options].forEach((o,i)=>o.textContent=t.remOpts[i]);[...$("hOff").options].forEach((o,i)=>o.textContent=t.hOffs[i]);
+ set("abT",t.about);$("abL").innerHTML=t.aboutL.map(x=>`<li>${esc(x)}</li>`).join("");
+ set("srT",t.sr);set("lbTitle",t.title);set("lbDesc",t.desc);set("lbAll",t.allDay);set("lbStart",t.start);set("lbEnd",t.end);set("lbTs",t.ts);set("lbTe",t.te);set("lbCat",t.cat);set("lbRep",t.rep);set("lbRemE",t.remE);set("evCancel",t.cancel);set("evSave",t.save);set("evDel",t.del);
+ $("evRep").innerHTML=t.reps.map((r,i)=>`<option value="${REPK[i]}">${r}</option>`).join("");$("evRem").innerHTML=t.rems.map((r,i)=>`<option value="${REMK[i]}">${r}</option>`).join("");
+ const lb=["Utama","Kalendar","Agenda","Cuti Umum","Sekolah KPM","Lagi"],le=["Home","Calendar","Agenda","Holidays","Schools","More"];
+ [...$("tabs").children].forEach((b,i)=>b.querySelector("span").textContent=(S.lang==="ms"?lb:le)[i]);
+ drawCats()}
+function fillStates(){$("state").innerHTML=Object.entries(STATES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");$("state").value=S.state}
+function fillZones(){const zs=zonesFor(S.state);if(!zs.some(z=>z[0]===S.zone))S.zone=zs[0][0];$("zone").innerHTML=zs.map(z=>`<option value="${z[0]}">${z[0]} · ${esc(z[1])}</option>`).join("");$("zone").value=S.zone}
+
+// ---------- Utama ----------
+function renderTop(){const t=T(),td=today(),z=zoneOf(S.zone);
+ $("barSub").textContent=fmtS(td)+" · "+hijri(td);
+ $("hDate").textContent=fmtD(td);$("hHij").textContent=hijri(td);
+ $("hLoc").textContent=STATES[S.state]+" · "+t.grp(grpOf(S.state))+" · "+z[1]+" · "+S.zone;
+ $("pLoc").textContent=z[1]+" · "+S.zone;$("pDate").textContent=fmtD(td)+" · "+hijri(td)}
+function renderPray(){const t=T(),now=new Date(),td=today(),{t:pt,off}=times(td),cur=now.getHours()*60+now.getMinutes(),sec=cur*60+now.getSeconds();
+ let nx=PRAY.find(k=>pt[k]*60>sec),tm,nm,tmr=false;
+ if(nx){tm=pt[nx];nm=t.pr[nx]}else{nx="subuh";tm=times(addD(td,1)).t.subuh+1440;nm=t.pr.subuh;tmr=true}
+ const cw=[...PRAY].reverse().find(k=>pt[k]<=cur)||"isyak";
+ const df=Math.max(0,tm*60-sec);
+ $("pName").textContent=nm+(tmr?" ("+t.tmr+")":"");$("pTime").textContent=hm(tm);
+ $("pCd").textContent=t.left+": "+pad(Math.floor(df/3600))+":"+pad(Math.floor(df%3600/60))+":"+pad(df%60);
+ $("pCur").textContent=t.cur+": "+t.pr[cw]+" ("+hm(pt[cw])+")";
+ const html=SHOW.map(k=>`<div class="${k===cw?"now":""} ${k===nx&&!tmr?"nx":""}"><span>${t.pr[k]}${EXTRA.includes(k)?" ·":""}</span><strong>${hm(pt[k])}</strong></div>`).join("");
+ if($("pt").innerHTML!==html)$("pt").innerHTML=html;
+ $("pFoot").textContent=(off?t.srcApi(S.zone)+" · "+t.upd+": "+apiAt.toLocaleString(loc()):t.srcCalc(S.zone))+"  "+t.extra}
+function renderSummary(){const t=T(),td=today(),tk=ymd(td),ho=hols(S.state),sc=school(S.state);
+ const phK=Object.keys(ho).filter(k=>k>=tk).sort()[0];
+ const isK=Object.keys(ho).filter(k=>k>=tk&&ho[k].some(x=>ISLAMIC.test(x.n)&&!x.g)).sort()[0];
+ const scR=schRanges(S.state).filter(r=>r[1]>=tk).sort((a,b)=>a[0].localeCompare(b[0]))[0];
+ const card=(cls,kick,title,sub,pill,go,date)=>`<button type="button" class="sc ${cls}" data-go="${go}" ${date?`data-date="${date}"`:""}><span class="kick"><span>${kick}</span><span aria-hidden="true">›</span></span><b>${esc(title)}</b><span class="mute">${esc(sub)}</span>${pill?`<span class="pill">${esc(pill)}</span>`:""}</button>`;
+ let h="";
+ h+=phK?card("",t.nextPH,ho[phK].map(x=>x.n).join(" · "),fmtS(parse(phK)),t.inN(dayDiff(parse(phK),td)),"ph",phK):card("",t.nextPH,"–","","", "ph");
+ if(scR){const on=scR[0]<=tk;h+=card(on?"hl":"",t.nextSC,scR[2]+" ("+t.grp(grpOf(S.state))+")",fmtS(parse(scR[0]))+" – "+fmtS(parse(scR[1])),on?t.ongoing:t.inN(dayDiff(parse(scR[0]),td)),"school")}else h+=card("",t.nextSC,"–","","","school");
+ h+=isK?card("",t.nextIs,ho[isK].find(x=>ISLAMIC.test(x.n)).n,fmtS(parse(isK)),t.inN(dayDiff(parse(isK),td)),"cal",isK):card("",t.nextIs,"–","","","cal");
+ const st=ho[tk]?t.stPH:sc[tk]?t.stHol:isWk(S.state,td)?t.stWk:t.stSch;
+ h+=card("",t.stat,st,STATES[S.state]+" · "+t.grp(grpOf(S.state)),"","school");
+ $("sumCards").innerHTML=h}
+function cellHTML(d,m,mini){const k=ymd(d),ho=hols(S.state)[k],sc=school(S.state)[k],ev=evOn(d),sk=ymd(V.sel);
+ const cls=["dc",d.getMonth()!==m?"o":"",sc?"s":"",ho?"h":"",isWk(S.state,d)&&(FRISAT.includes(S.state)?d.getDay()===5:d.getDay()===0||d.getDay()===6)?"wk":"",k===ymd(today())?"td":"",!mini&&k===sk?"sel":""].join(" ");
+ const first=sc&&!ho&&SCH.some(r=>r[0]===k&&inSc(r[3],S.state));
+ const lb=ho?ho.map(x=>x.n).join(" · "):first?sc[0]:"";
+ const ic=ho?iconFor(ho[0].n):first?"🎒":"";
+ const dots=(sc?'<i class="ds"></i>':"")+(ho?'<i class="dh"></i>':"")+ev.slice(0,2).map(e=>`<i style="background:${CATC[e.cat]}"></i>`).join("");
+ return`<button type="button" class="${cls}" data-k="${k}" aria-label="${esc(fmtD(d)+(lb?", "+lb:""))}"><span class="n">${d.getDate()}</span>${mini?"":`<span class="hd">${hDay(d)}</span>`}${ic?`<span class="ic">${ic}</span>`:""}${lb?`<span class="lb">${esc(lb)}</span>`:""}${dots?`<span class="dots">${dots}</span>`:""}</button>`}
+function dowHTML(){const t=T(),fs=FRISAT.includes(S.state);return t.dow.map((d,i)=>`<span class="${(fs?i===5:i===0||i===6)?"r":""}">${d}</span>`).join("")}
+function monthGrid(y,m,mini){const st=addD(new Date(y,m,1),-new Date(y,m,1).getDay()),rows=Math.ceil((new Date(y,m,1).getDay()+new Date(y,m+1,0).getDate())/7);let h="";for(let i=0;i<rows*7;i++)h+=cellHTML(addD(st,i),m,mini);return h}
+function renderMini(){const t=T(),td=today();$("miniT").textContent=t.months[td.getMonth()]+" "+td.getFullYear();$("miniDow").innerHTML=dowHTML();$("mini").innerHTML=monthGrid(td.getFullYear(),td.getMonth(),true)}
+function renderVerse(){const t=T(),now=new Date(),cur=now.getHours()*60+now.getMinutes(),pt=times(today()).t;
+ const key=PRAY.filter(k=>pt[k]<=cur).slice(-1)[0]||"isyak",v=VERSES[key],l=v[S.lang];
+ $("vK").textContent=t.vK;$("vH").textContent=l[0];$("vA").textContent=v.ar;$("vT").textContent=l[1];$("vR").textContent="Surah "+v.ref}
+
+// ---------- Kalendar ----------
+function renderCal(){const t=T(),y=V.cur.getFullYear(),m=V.cur.getMonth(),fs=FRISAT.includes(S.state);
+ [...$("viewSeg").children].forEach(b=>b.classList.toggle("on",b.dataset.v===V.view));
+ const out=V.view==="m"?(ymd(new Date(y,m+1,0))<DATA_FROM||ymd(new Date(y,m,1))>DATA_TO):(y+"-12-31"<DATA_FROM||y+"-01-01">DATA_TO);
+ $("rangeNote").innerHTML=out?`<div class="note">${t.range}</div>`:"";
+ $("lgWK").textContent=t.wk+": "+(fs?t.fs:t.ss)+" · KPM "+t.grp(grpOf(S.state));
+ if(V.view==="y"){$("calT").textContent=y;$("calH").textContent=STATES[S.state];
+  const ho=hols(S.state),sc=school(S.state),hd=t.dow.map((d,i)=>`<span style="font-weight:800;${(fs?i===5:i===0||i===6)?"color:var(--red)":"color:var(--mute)"}">${d[0]}</span>`).join("");
+  $("cal").innerHTML=`<div class="yr">${t.months.map((mn,mi)=>{const st=new Date(y,mi,1),n=new Date(y,mi+1,0).getDate();let c="";for(let i=0;i<st.getDay();i++)c+="<span></span>";
+   for(let dd=1;dd<=n;dd++){const d=new Date(y,mi,dd),k=ymd(d);c+=`<span class="${[sc[k]?"s":"",ho[k]?"h":"",isWk(S.state,d)?"wk":"",k===ymd(today())?"td":""].join(" ")}">${dd}</span>`}
+   return`<button class="mm" type="button" data-m="${mi}"><b>${mn}</b><div class="mg">${hd}${c}</div></button>`}).join("")}</div>`;return}
+ $("calT").textContent=t.months[m]+" "+y;$("calH").textContent=hMonth(new Date(y,m,1))+" – "+hMonth(new Date(y,m+1,0));
+ $("cal").innerHTML=`<div class="dow">${dowHTML()}</div><div class="grid">${monthGrid(y,m,false)}</div>`}
+function renderDay(){const t=T(),d=V.sel,k=ymd(d),hs=hols(S.state)[k]||[],ss=school(S.state)[k]||[],{t:pt}=times(d),ev=evOn(d);
+ $("dT").textContent=fmtD(d);$("dH").textContent=hijri(d)+" · "+STATES[S.state];
+ $("dTags").innerHTML=hs.map(x=>`<div class="tg h">${iconFor(x.n)} ${esc(x.n)}${x.t?`<span class="est">${t.est}</span>`:""}</div>`).join("")+ss.map(x=>`<div class="tg s">🎒 ${esc(x)}</div>`).join("")+(!hs.length&&!ss.length?`<div class="mute">${t.noHol}</div>`:"");
+ const isT=k===ymd(today());$("dPt").hidden=isT;$("dPt").innerHTML=isT?"":SHOW.map(k=>`<div><span>${t.pr[k]}</span><strong>${hm(pt[k])}</strong></div>`).join("");
+ $("dEv").innerHTML=ev.map(e=>evRow(e)).join("")}
+const evRow=e=>{const t=T();return`<div class="evi"><i style="background:${CATC[e.cat]}"></i><div><b>${esc(e.title)}</b><span class="mute">${e.all?t.allDay:e.ts+"–"+e.te} · ${t.cats[e.cat]}${e.rep!=="none"?" · "+t.reps[REPK.indexOf(e.rep)]:""}</span>${e.desc?`<div class="mute">${esc(e.desc)}</div>`:""}</div><button type="button" data-ed="${esc(e.id)}" aria-label="${t.editEv}">✎</button></div>`};
+
+// ---------- Agenda / Cuti / Sekolah ----------
+function renderAgenda(){const t=T(),td=today();let h="",last="";
+ for(let i=0;i<365;i++){const d=addD(td,i),ev=evOn(d).filter(e=>e.rep!=="none"||ymd(d)===e.start||i===0);if(!ev.length)continue;
+  const mk=t.months[d.getMonth()]+" "+d.getFullYear();if(mk!==last){h+=`<div class="mhd">${mk}</div>`;last=mk}
+  h+=ev.map(e=>`<div class="li"><div class="dt"><b>${d.getDate()}</b><small>${t.days[d.getDay()].slice(0,3)}</small></div><div>${evRow(e).replace('class="evi"','class="evi" style="margin:0"')}</div></div>`).join("");
+  if(h.length>60000)break}
+ $("agList").innerHTML=h||`<div class="empty"><b>🗓️</b>${t.agEmpty}</div>`}
+function renderPH(){const t=T(),ho=hols(S.state),td=today();let h="",last="";
+ $("phS").textContent=STATES[S.state]+" · "+Object.keys(ho).length+" "+(S.lang==="ms"?"hari":"days");
+ Object.keys(ho).sort().forEach(k=>{const d=parse(k),mk=t.months[d.getMonth()]+" "+d.getFullYear();if(mk!==last){h+=`<div class="mhd">${mk}</div>`;last=mk}
+  const dd=dayDiff(d,td);ho[k].forEach(x=>{h+=`<button type="button" class="li ${dd<0?"past":""}" data-date="${k}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left"><div class="dt h"><b>${d.getDate()}</b><small>${t.days[d.getDay()].slice(0,3)}</small></div><div><div class="nm">${iconFor(x.n)} ${esc(x.n)}${x.t?`<span class="est">${t.est}</span>`:""}</div><div class="mt">${dd<0?t.done:t.inN(dd)}</div></div></button>`})});
+ $("phList").innerHTML=h}
+function renderSchool(){const t=T(),td=today(),tk=ymd(td),g=grpOf(S.state),sc=school(S.state);
+ $("scS").textContent=STATES[S.state]+" · "+t.grp(g)+" · "+t.scOpen;
+ const st=hols(S.state)[tk]?t.stPH:sc[tk]?t.stHol:isWk(S.state,td)?t.stWk:t.stSch;
+ $("scStatus").innerHTML=`<span class="pill" style="font-size:15px;padding:8px 14px">${st}</span>`;
+ $("scList").innerHTML=schRanges(S.state).sort((a,b)=>a[0].localeCompare(b[0])).map(r=>{const a=parse(r[0]),b=parse(r[1]),n=dayDiff(b,a)+1,on=r[0]<=tk&&r[1]>=tk,past=r[1]<tk;
+  return`<button type="button" class="li ${past?"past":""}" data-date="${r[0]}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left"><div class="dt s"><b>${a.getDate()}</b><small>${t.months[a.getMonth()].slice(0,3)}</small></div><div><div class="nm">${esc(r[2])}</div><div class="mt">${fmtS(a)}${n>1?" – "+fmtS(b):""} · ${t.dur(n)} · ${on?t.ongoing:past?t.done:t.inN(dayDiff(a,td))}</div></div></button>`}).join("")}
+
+// ---------- Lagi: khutbah & kiblat ----------
+function renderKhutbah(){const t=T();$("khK").textContent=t.khK;$("khT").textContent=KHUTBAH.title[S.lang];$("khD").textContent=fmtD(parse(KHUTBAH.date))+" · JAKIM";$("khSum").textContent=KHUTBAH.sum[S.lang];$("khN").textContent=t.khN;$("khPdf").href=KHUTBAH.pdf;$("khPdf").textContent=t.khPdf;$("khJawi").href=KHUTBAH.jawi}
+const KAABA=[21.4225,39.8262];let heading=null,qBuilt="",dialRot=0,lastBuzz=0,sm=null;
+function qibla(){const g=S.lat!=null,z=zoneOf(S.zone),la=(g?S.lat:z[2])*rad,lo=(g?S.lng:z[3])*rad,kl=KAABA[0]*rad,dL=KAABA[1]*rad-lo;
+ const b=(Math.atan2(Math.sin(dL),Math.cos(la)*Math.tan(kl)-Math.sin(la)*Math.cos(dL))*deg+360)%360;
+ const d=Math.acos(Math.sin(la)*Math.sin(kl)+Math.cos(la)*Math.cos(kl)*Math.cos(dL))*6371;return{b,d:Math.round(d/10)*10,g}}
+function buildTicks(){if(qBuilt===S.lang)return;qBuilt=S.lang;const L=S.lang==="ms"?["U","T","S","B"]:["N","E","S","W"];let g="";
+ for(let a=0;a<360;a+=5){const big=a%30===0,r1=big?126:132,x=Math.sin(a*rad),y=-Math.cos(a*rad);g+=`<line x1="${(x*r1).toFixed(1)}" y1="${(y*r1).toFixed(1)}" x2="${(x*142).toFixed(1)}" y2="${(y*142).toFixed(1)}" stroke="var(--mute)" stroke-width="${big?2.5:1}" opacity="${big?.9:.5}"/>`;
+  if(a%90===0)g+=`<text x="${(x*108).toFixed(1)}" y="${(y*108+7).toFixed(1)}" text-anchor="middle" font-size="22" font-weight="800" fill="${a===0?"var(--red)":"var(--ink)"}">${L[a/90]}</text>`;
+  else if(big)g+=`<text x="${(x*110).toFixed(1)}" y="${(y*110+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mute)">${a}</text>`}
+ $("qTicks").innerHTML=g}
+function renderQibla(){const t=T(),q=qibla();buildTicks();
+ $("qK").textContent=t.qK;$("qDeg").textContent=q.b.toFixed(1)+"°";$("qCard").textContent=t.dirs[Math.round(q.b/45)%8];
+ $("qSub").textContent=t.qFromN+" · "+(q.g?t.qSrcG:t.qSrcZ(S.zone))+" · "+t.qDist(q.d);
+ $("qMark").setAttribute("transform",`rotate(${q.b.toFixed(2)})`);
+ const live=heading!=null;$("qLive").textContent=live?t.qLiveOn:t.qLive;$("qHow").textContent=live?t.qCal:t.qHowStatic;
+ const target=live?-heading:0;dialRot+=((target-dialRot)%360+540)%360-180;$("qDial").style.transform=`rotate(${dialRot}deg)`;
+ const h=$("qHint");if(!live){h.textContent="";h.className="qhint";$("qiblaCard").classList.remove("aligned");return}
+ const diff=((q.b-heading)%360+540)%360-180,ad=Math.round(Math.abs(diff)),ok=ad<=4;
+ h.textContent=ok?t.qOk:diff<0?t.qL(ad):t.qR(ad);h.className="qhint"+(ok?" ok":"");$("qiblaCard").classList.toggle("aligned",ok);
+ if(ok&&Date.now()-lastBuzz>4000){lastBuzz=Date.now();try{navigator.vibrate?.(80)}catch(e){}}}
+function onOrient(e){let h=e.webkitCompassHeading;if(h==null&&e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h==null||isNaN(h))return;
+ h=(h+((screen.orientation&&screen.orientation.angle)||0))%360;if(sm==null)sm=h;else{const d=((h-sm)%360+540)%360-180;sm=(sm+d*.25+360)%360}heading=sm;renderQibla()}
+async function startCompass(){const t=T();try{if(typeof DeviceOrientationEvent==="undefined")throw 0;
+ if(DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()!=="granted")throw 0}
+ if("ondeviceorientationabsolute" in window)addEventListener("deviceorientationabsolute",onOrient);else addEventListener("deviceorientation",onOrient);
+ $("qMsg").textContent="";setTimeout(()=>{if(heading==null)$("qMsg").textContent=t.qNo},2500)}catch(e){$("qMsg").textContent=t.qNo}}
+
+// ---------- navigasi ----------
+function go(tab){V.tab=tab;document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+tab));[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+ ({home:renderHome,cal:()=>{renderCal();renderDay()},agenda:renderAgenda,ph:renderPH,school:renderSchool,more:()=>{renderKhutbah();renderQibla()}})[tab]();scrollTo({top:0});loadApi()}
+function openDate(k){V.sel=parse(k);V.view="m";V.cur=new Date(V.sel.getFullYear(),V.sel.getMonth(),1);go("cal")}
+function renderHome(){renderTop();renderPray();renderSummary();renderMini();renderVerse()}
+function renderAll(){applyText();renderHome();if(V.tab!=="home")go(V.tab)}
+async function loadApi(){const ds=[today(),V.sel,V.cur];for(const d of ds)await apiMonth(S.zone,d.getFullYear(),d.getMonth()+1);renderPray();if(V.tab==="cal")renderDay()}
+function applyTheme(){const r=document.documentElement;if(S.theme==="auto"){if(r.dataset.mine){r.removeAttribute("data-theme");delete r.dataset.mine}}else{r.dataset.theme=S.theme;r.dataset.mine=1}}
+
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)go(b.dataset.t)});
+$("menuBtn").addEventListener("click",()=>go("more"));
+$("themeBtn").addEventListener("click",()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;S.theme=dark?"light":"dark";$("theme").value=S.theme;save();applyTheme()});
+$("hToday").addEventListener("click",()=>openDate(ymd(today())));
+$("openCal").addEventListener("click",()=>openDate(ymd(today())));
+$("sumCards").addEventListener("click",e=>{const b=e.target.closest(".sc");if(!b)return;if(b.dataset.date&&b.dataset.go==="cal")openDate(b.dataset.date);else go(b.dataset.go)});
+$("mini").addEventListener("click",e=>{const c=e.target.closest(".dc");if(c)openDate(c.dataset.k)});
+$("phList").addEventListener("click",e=>{const b=e.target.closest("[data-date]");if(b)openDate(b.dataset.date)});
+$("scList").addEventListener("click",e=>{const b=e.target.closest("[data-date]");if(b)openDate(b.dataset.date)});
+$("viewSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;V.view=b.dataset.v;V.cur=V.view==="y"?new Date(V.cur.getFullYear(),0,1):new Date(V.sel.getFullYear(),V.sel.getMonth(),1);renderCal()});
+const step=n=>{V.cur=V.view==="y"?new Date(V.cur.getFullYear()+n,0,1):new Date(V.cur.getFullYear(),V.cur.getMonth()+n,1);renderCal();loadApi()};
+$("prev").addEventListener("click",()=>step(-1));$("next").addEventListener("click",()=>step(1));
+$("calToday").addEventListener("click",()=>openDate(ymd(today())));
+$("cal").addEventListener("click",e=>{const mm=e.target.closest(".mm");if(mm){V.view="m";V.cur=new Date(V.cur.getFullYear(),+mm.dataset.m,1);renderCal();return}
+ const c=e.target.closest(".dc");if(!c)return;V.sel=parse(c.dataset.k);if(V.sel.getMonth()!==V.cur.getMonth())V.cur=new Date(V.sel.getFullYear(),V.sel.getMonth(),1);renderCal();renderDay();loadApi();
+ if(innerWidth<900)$("dayCard").scrollIntoView({behavior:"smooth",block:"start"})});
+addEventListener("keydown",e=>{if(V.tab!=="cal"||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector(".sheet.on"))return;if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
+
+// tetapan
+$("state").addEventListener("change",e=>{S.state=e.target.value;S.lat=S.lng=null;fillZones();save();clearCache();renderAll()});
+$("zone").addEventListener("change",e=>{S.zone=e.target.value;S.lat=S.lng=null;save();renderAll()});
+$("langSel").addEventListener("change",e=>{S.lang=e.target.value;save();clearCache();qBuilt="";renderAll()});
+$("theme").addEventListener("change",e=>{S.theme=e.target.value;save();applyTheme()});
+$("remOff").addEventListener("change",e=>{S.rem=+e.target.value;save();if(S.rem>=0)try{Notification?.requestPermission?.()}catch(x){}});
+$("hOff").addEventListener("change",e=>{S.hOff=+e.target.value;save();renderAll()});
+function nearest(la,lo){let b,bd=1e9;ZONES.forEach(z=>{const dx=(z[3]-lo)*Math.cos(la*rad),dy=z[2]-la,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;b=z}});return b}
+$("gps").addEventListener("click",()=>{const t=T(),msg=$("gpsMsg");if(!navigator.geolocation){msg.textContent=t.gpsFail;return}msg.textContent=t.gpsing;
+ navigator.geolocation.getCurrentPosition(async p=>{const la=p.coords.latitude,lo=p.coords.longitude;let code=null;
+  try{const r=await fetch(`https://api.waktusolat.app/zones/${la}/${lo}`);if(r.ok){const j=await r.json();code=j.zone||j.jakimCode}}catch(e){}
+  const z=zoneOf(code)||nearest(la,lo);S.lat=la;S.lng=lo;S.state=z[4];S.zone=z[0];$("state").value=S.state;fillZones();save();clearCache();renderAll();$("gpsMsg").textContent=T().gpsOk(STATES[S.state],z[0]+" "+z[1])},
+ ()=>{msg.textContent=t.gpsFail},{timeout:10000,maximumAge:600000})});
+$("qLive").addEventListener("click",startCompass);
+
+// helaian
+const openSheet=id=>{$(id).classList.add("on")};
+document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s||e.target.closest("[data-close]"))s.classList.remove("on")}));
+addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".sheet.on").forEach(s=>s.classList.remove("on"))});
+$("searchBtn").addEventListener("click",()=>{openSheet("srSheet");$("srQ").value="";$("srR").innerHTML="";setTimeout(()=>$("srQ").focus(),50)});
+$("srQ").addEventListener("input",()=>{const t=T(),q=$("srQ").value.trim().toLowerCase();if(q.length<2){$("srR").innerHTML="";return}
+ const ho=hols(S.state),r=[];Object.keys(ho).forEach(k=>ho[k].forEach(x=>x.n.toLowerCase().includes(q)&&r.push([k,iconFor(x.n)+" "+x.n,"h"])));
+ schRanges(S.state).forEach(s=>s[2].toLowerCase().includes(q)&&r.push([s[0],"🎒 "+s[2],"s"]));
+ EV.forEach(e=>(e.title+" "+e.desc).toLowerCase().includes(q)&&r.push([e.start,"🗓️ "+e.title,"e"]));
+ r.sort((a,b)=>a[0].localeCompare(b[0]));
+ $("srR").innerHTML=r.length?r.slice(0,40).map(([k,n,c])=>{const d=parse(k);return`<button type="button" class="li" data-date="${k}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left"><div class="dt ${c}"><b>${d.getDate()}</b><small>${t.months[d.getMonth()].slice(0,3)}</small></div><div><div class="nm">${esc(n)}</div><div class="mt">${fmtD(d)}</div></div></button>`}).join(""):`<p class="mute">${t.srNone}</p>`});
+$("srR").addEventListener("click",e=>{const b=e.target.closest("[data-date]");if(!b)return;$("srSheet").classList.remove("on");openDate(b.dataset.date)});
+
+// acara
+function drawCats(){$("cats").innerHTML=T().cats.map((c,i)=>`<button type="button" data-c="${i}" class="${V.cat===i?"on":""}" style="background:${CATC[i]}">${c}</button>`).join("")}
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;V.cat=+b.dataset.c;drawCats()});
+$("evAll").addEventListener("change",e=>{$("timeRow").hidden=e.target.checked});
+function openEv(ev,date){const t=T();V.editId=ev?ev.id:null;V.cat=ev?ev.cat:0;drawCats();$("evT").textContent=ev?t.editEv:t.newEv;$("evDel").hidden=!ev;
+ $("evTitle").value=ev?ev.title:"";$("evDesc").value=ev?ev.desc:"";$("evAll").checked=ev?ev.all:true;$("timeRow").hidden=$("evAll").checked;
+ $("evStart").value=ev?ev.start:date;$("evEnd").value=ev?ev.end:date;$("evTs").value=ev?.ts||"09:00";$("evTe").value=ev?.te||"10:00";$("evRep").value=ev?ev.rep:"none";$("evRem").value=ev?ev.rem:-1;
+ openSheet("evSheet");setTimeout(()=>$("evTitle").focus(),50)}
+$("addEv").addEventListener("click",()=>openEv(null,ymd(V.sel)));
+$("agAdd").addEventListener("click",()=>openEv(null,ymd(today())));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ed]");if(b)openEv(EV.find(x=>x.id===b.dataset.ed))});
+const afterEv=()=>{$("evSheet").classList.remove("on");renderMini();if(V.tab==="cal"){renderCal();renderDay()}if(V.tab==="agenda")renderAgenda()};
+$("evForm").addEventListener("submit",e=>{e.preventDefault();const st=$("evStart").value,en=$("evEnd").value&&$("evEnd").value>=st?$("evEnd").value:st;
+ const o={id:V.editId||("e"+Date.now()),title:$("evTitle").value.trim(),desc:$("evDesc").value.trim(),all:$("evAll").checked,start:st,end:en,ts:$("evTs").value,te:$("evTe").value,cat:V.cat,rep:$("evRep").value,rem:+$("evRem").value};
+ if(!o.title)return;const i=EV.findIndex(x=>x.id===o.id);i>=0?EV[i]=o:EV.push(o);saveEv();$("evForm").reset();toast(T().saved);afterEv();
+ if(o.rem>=0)try{Notification?.requestPermission?.()}catch(x){}});
+$("evDel").addEventListener("click",()=>{EV=EV.filter(x=>x.id!==V.editId);saveEv();toast(T().deleted);afterEv()});
+
+// detik & peringatan
+const fired=new Set();let lastMin=-1,lastDay=ymd(today());
+function tick(){if(V.tab==="home")renderPray();const now=new Date(),mn=now.getHours()*60+now.getMinutes();if(mn===lastMin)return;lastMin=mn;
+ const td=today(),t=T(),{t:pt}=times(td);
+ if(ymd(td)!==lastDay){lastDay=ymd(td);renderAll()}else if(V.tab==="home"){renderVerse()}
+ if(S.rem>=0)PRAY.forEach(k=>{const key="p"+ymd(td)+k;if(mn===pt[k]-S.rem&&!fired.has(key)){fired.add(key);notify(S.rem?t.soonPray(t.pr[k],S.rem):t.nowPray(t.pr[k]))}});
+ for(const off of[0,1]){const d=addD(td,off);evOn(d).forEach(e=>{if(e.rem<0)return;const st=(e.all?0:(+e.ts.slice(0,2))*60+(+e.ts.slice(3)))+off*1440,key="e"+ymd(d)+e.id;if(mn===st-e.rem&&!fired.has(key)){fired.add(key);notify(t.evRem(e.title))}})}}
+
+if(!STATES[S.state])S.state="NSN";
+fillStates();fillZones();$("langSel").value=S.lang;$("theme").value=S.theme;$("remOff").value=S.rem;$("hOff").value=S.hOff;
+applyTheme();applyText();renderHome();loadApi();setInterval(tick,1000);
+// PWA: boleh dipasang & dibuka tanpa internet (hanya bila di-host, bukan dalam pratonton)
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+let deferred=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone){$("installBox").hidden=false;$("installBtn").hidden=false}});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("installBox").hidden=false;$("iosTip").hidden=false}
+$("installBtn").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$("installBtn").hidden=true});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#evForm input,#evForm textarea').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
