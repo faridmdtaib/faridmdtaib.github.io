@@ -7,8 +7,8 @@ Fail yang ditulis dalam folder kalendar/:
   khutbah.json   - khutbah Jumaat JAKIM terkini + ringkasan oleh Gemini
   tazkirah.json  - 5 ayat al-Quran hari ini (api.alquran.cloud), bertukar setiap hari
 
-Rahsia (Secrets) repo yang diperlukan: GEMINI_API_KEY (pilihan; tanpanya ringkasan khutbah
-dan cuti sekolah tahun baharu tidak dapat dijana, tetapi bahagian lain tetap berjalan).
+Rahsia (Secrets) repo: DEEPSEEK_API_KEY atau GEMINI_API_KEY (salah satu; DeepSeek diutamakan jika ada).
+Tanpa kedua-duanya, ringkasan khutbah dan cuti sekolah tahun baharu tidak dijana, tetapi bahagian lain tetap berjalan.
 """
 import datetime as dt
 import io
@@ -27,6 +27,9 @@ OUT = os.path.abspath(OUT)
 UA = {"User-Agent": "Mozilla/5.0 (KalendarMalaysia updater; +https://faridmdtaib.github.io/kalendar/)"}
 KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest").strip()
+DSKEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+DSMODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
+HAS_AI = bool(DSKEY or KEY)
 MYT = dt.timezone(dt.timedelta(hours=8))
 TODAY = dt.datetime.now(MYT).date()
 STATES = ["JHR", "KDH", "KTN", "MLK", "NSN", "PHG", "PRK", "PLS", "PNG", "SBH", "SWK", "SGR", "TRG", "KUL", "PJY", "LBN"]
@@ -70,6 +73,36 @@ def gemini(prompt, search=False):
     r.raise_for_status()
     parts = r.json()["candidates"][0]["content"]["parts"]
     return "".join(p.get("text", "") for p in parts)
+
+
+def deepseek(prompt, as_json=True):
+    body = {"model": DSMODEL, "temperature": 0.2,
+            "messages": [{"role": "system", "content": "Anda pembantu yang teliti. Jawab dalam JSON sahaja."},
+                         {"role": "user", "content": prompt}]}
+    if as_json:
+        body["response_format"] = {"type": "json_object"}
+    r = requests.post("https://api.deepseek.com/chat/completions", json=body, timeout=180,
+                      headers={"Authorization": f"Bearer {DSKEY}"})
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"]
+
+
+def ask(prompt):
+    """Hantar arahan kepada AI yang ada (DeepSeek dahulu, kemudian Gemini)."""
+    if DSKEY:
+        return deepseek(prompt)
+    return gemini(prompt)
+
+
+def page_text(url):
+    """Ambil laman web dan buang tag HTML supaya tinggal teks sahaja."""
+    r = requests.get(url, headers=UA, timeout=60)
+    if r.status_code != 200:
+        return ""
+    t = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", r.text)
+    t = re.sub(r"(?s)<[^>]+>", " ", t)
+    t = re.sub(r"&nbsp;|&#160;", " ", t)
+    return re.sub(r"\s+", " ", t)[:40000]
 
 
 def json_from(text):
@@ -129,10 +162,13 @@ def update_school():
     if not targets:
         log("  sudah lengkap")
         return
-    if not KEY:
-        log("  GEMINI_API_KEY tiada; langkau")
+    if not HAS_AI:
+        log("  tiada kunci AI; langkau")
         return
     for y in targets:
+        if not KEY:  # DeepSeek: tiada carian web, jadi baca laman yang biasa menyiarkan takwim KPM
+            school_from_pages(y, years)
+            continue
         prompt = f"""Cari Kalendar Akademik {y} Kementerian Pendidikan Malaysia (KPM) yang RASMI untuk sekolah kerajaan.
 Kumpulan A = Kedah, Kelantan, Terengganu. Kumpulan B = negeri lain.
 Senaraikan SEMUA tempoh cuti sekolah dalam tahun {y}: cuti penggal, cuti pertengahan tahun, cuti akhir persekolahan,
@@ -157,6 +193,43 @@ Gunakan kod negeri: {",".join(STATES)}. Tarikh tamat termasuk hari terakhir cuti
         log(f"  {y}: {len(rows)} tempoh ditambah")
     data["generated"] = dt.datetime.now(MYT).isoformat(timespec="minutes")
     save("school.json", data)
+
+
+def school_from_pages(y, years):
+    sources = [f"https://ecentral.my/cuti-sekolah-{y}/",
+               f"https://www.techarp.com/education/{y}-malaysia-school-calendar/",
+               f"https://ecentral.my/tarikh-buka-sekolah-{y}/"]
+    for url in sources:
+        try:
+            text = page_text(url)
+        except Exception as e:
+            log(f"  {y}: {url} gagal ({e})")
+            continue
+        if str(y) not in text or "Kumpulan" not in text and "Group" not in text:
+            log(f"  {y}: {url} tiada maklumat")
+            continue
+        prompt = f"""Teks di bawah daripada laman yang memetik Kalendar Akademik {y} KPM.
+Kumpulan A = Kedah, Kelantan, Terengganu. Kumpulan B = negeri lain.
+Keluarkan SEMUA tempoh cuti sekolah dalam tahun {y} yang dinyatakan dalam teks: cuti penggal, cuti pertengahan tahun,
+cuti akhir persekolahan, dan cuti tambahan KPM (dengan negeri terlibat). Hanya guna maklumat dalam teks; jangan teka.
+Jika teks bukan kalendar rasmi {y} atau maklumat tidak lengkap, jawab {{"found": false}}.
+Jika ada, jawab JSON: {{"found": true, "rows": [["YYYY-MM-DD","YYYY-MM-DD","Nama cuti","A"|"B"|"KDH,KTN,..."], ...]}}
+Kod negeri: {",".join(STATES)}. Tarikh tamat termasuk hari terakhir cuti.
+
+TEKS:
+{text}"""
+        try:
+            res = json_from(ask(prompt) or "{}")
+        except Exception as e:
+            log(f"  {y}: AI gagal ({e})")
+            continue
+        rows = valid_school(res.get("rows", []), y) if res.get("found") else None
+        if rows:
+            years[str(y)] = {"rows": rows, "source": url, "by": "deepseek+page", "added": TODAY.isoformat()}
+            log(f"  {y}: {len(rows)} tempoh ditambah dari {url}")
+            return
+        log(f"  {y}: {url} tidak lulus semakan")
+    log(f"  {y}: belum dijumpai; cuba lagi esok")
 
 
 # ---------------------------------------------------------------- khutbah
@@ -188,7 +261,7 @@ def update_khutbah():
     date = dt.date(int(yr), BULAN.get(mon, 1), int(day)).isoformat()
     out = {"date": date, "page": page, "pdf": rumi or page, "jawi": jawi or page,
            "title": {"ms": title, "en": title}, "sum": {"ms": "", "en": ""}}
-    if rumi and KEY:
+    if rumi and HAS_AI:
         try:
             pdf = requests.get(rumi, headers=UA, timeout=120).content
             text = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(pdf)).pages)[:30000]
@@ -200,7 +273,7 @@ Jawab HANYA JSON: {{"ms": "...", "en": "...", "title_en": "..."}}
 
 TEKS:
 {text}"""
-            res = json_from(gemini(prompt))
+            res = json_from(ask(prompt))
             out["sum"] = {"ms": res["ms"].strip(), "en": res["en"].strip()}
             out["title"]["en"] = res.get("title_en", title).strip()
         except Exception as e:
