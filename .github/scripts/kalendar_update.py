@@ -28,7 +28,9 @@ UA = {"User-Agent": "Mozilla/5.0 (KalendarMalaysia updater; +https://faridmdtaib
 KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest").strip()
 DSKEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
-DSMODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
+# deepseek-flash = model Flash terkini; deepseek-chat ialah nama lama (sandaran sahaja)
+DSMODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
+DS_FALLBACK = ["deepseek-v4-flash", "deepseek-chat"]
 HAS_AI = bool(DSKEY or KEY)
 FORCE = os.environ.get("FORCE_TEST", "") == "true"
 MYT = dt.timezone(dt.timedelta(hours=8))
@@ -82,10 +84,18 @@ def deepseek(prompt, as_json=True):
                          {"role": "user", "content": prompt}]}
     if as_json:
         body["response_format"] = {"type": "json_object"}
-    r = requests.post("https://api.deepseek.com/chat/completions", json=body, timeout=180,
-                      headers={"Authorization": f"Bearer {DSKEY}"})
-    r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"]
+    last = None
+    for model in [DSMODEL] + [m for m in DS_FALLBACK if m != DSMODEL]:
+        body["model"] = model
+        r = requests.post("https://api.deepseek.com/chat/completions", json=body, timeout=180,
+                          headers={"Authorization": f"Bearer {DSKEY}"})
+        if r.ok:
+            j = r.json()
+            log(f"  (DeepSeek model: {j.get('model', model)})")
+            return j["choices"][0]["message"]["content"]
+        last = f"{model}: HTTP {r.status_code} {r.text[:200]}"
+        log(f"  model {last} — cuba model lain")
+    raise RuntimeError(last)
 
 
 def ask(prompt):
