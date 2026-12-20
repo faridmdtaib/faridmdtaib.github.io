@@ -30,6 +30,7 @@ MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest").strip()
 DSKEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
 DSMODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
 HAS_AI = bool(DSKEY or KEY)
+FORCE = os.environ.get("FORCE_TEST", "") == "true"
 MYT = dt.timezone(dt.timedelta(hours=8))
 TODAY = dt.datetime.now(MYT).date()
 STATES = ["JHR", "KDH", "KTN", "MLK", "NSN", "PHG", "PRK", "PLS", "PNG", "SBH", "SWK", "SGR", "TRG", "KUL", "PJY", "LBN"]
@@ -246,7 +247,7 @@ def update_khutbah():
         log("  tiada pautan khutbah dijumpai")
         return
     page = urllib.parse.urljoin(base, links[0])
-    if cur.get("page") == page and cur.get("sum", {}).get("ms"):
+    if cur.get("page") == page and cur.get("sum", {}).get("ms") and not FORCE:
         log("  masih khutbah yang sama")
         return
     art = requests.get(page, headers=UA, timeout=60).text
@@ -308,7 +309,23 @@ def update_tazkirah():
     save("tazkirah.json", out)
 
 
+def test_school():
+    """Ujian sahaja: cuba keluarkan cuti sekolah tahun ini dari laman sumber, tanpa menyimpan."""
+    log("UJIAN cuti sekolah (tidak disimpan)…")
+    tmp = {}
+    school_from_pages(TODAY.year + (1 if TODAY.month == 12 else 0), tmp)
+    for y, v in tmp.items():
+        for r in v["rows"]:
+            log("   ", r)
+
+
 if __name__ == "__main__":
+    log(f"AI: {'DeepSeek' if DSKEY else 'Gemini' if KEY else 'tiada'}")
+    if FORCE:
+        try:
+            test_school()
+        except Exception as e:
+            log(f"  RALAT ujian: {e}")
     failed = 0
     for job in (update_holidays, update_school, update_khutbah, update_tazkirah):
         try:
