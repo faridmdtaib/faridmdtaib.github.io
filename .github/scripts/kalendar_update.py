@@ -196,23 +196,45 @@ Gunakan kod negeri: {",".join(STATES)}. Tarikh tamat termasuk hari terakhir cuti
     save("school.json", data)
 
 
+MAIN_TERM = re.compile(r"penggal|pertengahan|akhir persekolahan|akhir tahun", re.I)
+
+
+def expand(rows):
+    """Tukar senarai tempoh kepada set (negeri, tarikh) supaya boleh dibandingkan antara sumber."""
+    out = set()
+    for a, b, _, spec in rows:
+        sts = []
+        for x in spec.split(","):
+            sts += GRP_A if x == "A" else [s for s in STATES if s not in GRP_A] if x == "B" else [x]
+        d = dt.date.fromisoformat(a)
+        while d <= dt.date.fromisoformat(b):
+            out |= {(st, d) for st in sts}
+            d += dt.timedelta(days=1)
+    return out
+
+
 def school_from_pages(y, years):
+    """Baca beberapa laman; simpan hanya tempoh yang DIPERSETUJUI oleh dua sumber.
+    Jika hanya satu sumber berjaya, simpan cuti penggal/pertengahan/akhir sahaja (cuti tambahan diabaikan)."""
     sources = [f"https://ecentral.my/cuti-sekolah-{y}/",
                f"https://www.techarp.com/education/{y}-malaysia-school-calendar/",
                f"https://ecentral.my/tarikh-buka-sekolah-{y}/"]
+    found = []
     for url in sources:
         try:
             text = page_text(url)
         except Exception as e:
             log(f"  {y}: {url} gagal ({e})")
             continue
-        if str(y) not in text or "Kumpulan" not in text and "Group" not in text:
+        if str(y) not in text or ("Kumpulan" not in text and "Group" not in text):
             log(f"  {y}: {url} tiada maklumat")
             continue
         prompt = f"""Teks di bawah daripada laman yang memetik Kalendar Akademik {y} KPM.
 Kumpulan A = Kedah, Kelantan, Terengganu. Kumpulan B = negeri lain.
 Keluarkan SEMUA tempoh cuti sekolah dalam tahun {y} yang dinyatakan dalam teks: cuti penggal, cuti pertengahan tahun,
-cuti akhir persekolahan, dan cuti tambahan KPM (dengan negeri terlibat). Hanya guna maklumat dalam teks; jangan teka.
+cuti akhir persekolahan, dan cuti tambahan KPM (dengan negeri terlibat). Untuk cuti tambahan, gunakan TEMPOH CUTI
+sebenar (dari hari pertama hingga hari terakhir murid bercuti), bukan tarikh perayaan sahaja.
+Hanya guna maklumat dalam teks; jangan teka.
 Jika teks bukan kalendar rasmi {y} atau maklumat tidak lengkap, jawab {{"found": false}}.
 Jika ada, jawab JSON: {{"found": true, "rows": [["YYYY-MM-DD","YYYY-MM-DD","Nama cuti","A"|"B"|"KDH,KTN,..."], ...]}}
 Kod negeri: {",".join(STATES)}. Tarikh tamat termasuk hari terakhir cuti.
@@ -226,11 +248,29 @@ TEKS:
             continue
         rows = valid_school(res.get("rows", []), y) if res.get("found") else None
         if rows:
-            years[str(y)] = {"rows": rows, "source": url, "by": "deepseek+page", "added": TODAY.isoformat()}
-            log(f"  {y}: {len(rows)} tempoh ditambah dari {url}")
-            return
-        log(f"  {y}: {url} tidak lulus semakan")
-    log(f"  {y}: belum dijumpai; cuba lagi esok")
+            found.append((url, rows))
+            log(f"  {y}: {url} -> {len(rows)} tempoh")
+        else:
+            log(f"  {y}: {url} tidak lulus semakan")
+    if not found:
+        log(f"  {y}: belum dijumpai; cuba lagi esok")
+        return
+    base_url, base = found[0]
+    if len(found) >= 2:
+        agree = expand(found[0][1]) & expand(found[1][1])
+        keep = [r for r in base if expand([r]) <= agree]
+        how = "dua sumber bersetuju"
+    else:
+        keep = [r for r in base if MAIN_TERM.search(r[2])]
+        how = "satu sumber; cuti penggal/akhir sahaja"
+    if not keep or sum(1 for r in keep if MAIN_TERM.search(r[2])) < 4:
+        log(f"  {y}: tidak cukup tempoh yang disahkan; cuba lagi esok")
+        return
+    years[str(y)] = {"rows": keep, "source": " + ".join(u for u, _ in found[:2]), "by": f"deepseek ({how})", "added": TODAY.isoformat()}
+    log(f"  {y}: {len(keep)} tempoh disimpan ({how})")
+    dropped = [r for r in base if r not in keep]
+    for r in dropped:
+        log("    diabaikan:", r)
 
 
 # ---------------------------------------------------------------- khutbah
