@@ -96,12 +96,6 @@ h2{font-size:20px;margin:0;font-weight:800}
   <div><h1 id="hDate">–</h1><div class="hj"><i>☪︎</i><span id="hHij">–</span></div><p id="hLoc">–</p></div>
   <button class="todayb" id="hToday" type="button">Hari Ini</button>
  </div>
- <div class="card inst-ban" id="instBan" hidden>
-  <span class="ii" aria-hidden="true">📲</span>
-  <div style="flex:1"><b id="ibT">Pasang sebagai app</b><div class="mute" id="ibS">Buka terus dari skrin utama, macam app biasa.</div></div>
-  <button class="btn p" id="ibGo" type="button">Cara pasang</button>
-  <button class="ibx" id="ibX" type="button" aria-label="Tutup">✕</button>
- </div>
  <div class="card pray">
   <div class="loc">🕌 <span id="pLoc">–</span></div>
   <div class="sm" id="pDate">–</div>
@@ -889,18 +883,15 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 let instOS=isIOS?"ios":"android",deferred=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 function renderInstall(){const t=IT[S.lang];
- $("ibT").textContent=t.banT;$("ibS").textContent=t.banS;$("ibGo").textContent=t.how;
- $("icK").textContent=t.cardK;$("icT").textContent=t.cardT;$("icS").textContent=standalone?t.cardDone:t.cardS;$("icHow").textContent=t.howBtn;$("icHow").hidden=standalone;
+  $("icK").textContent=t.cardK;$("icT").textContent=t.cardT;$("icS").textContent=standalone?t.cardDone:t.cardS;$("icHow").textContent=t.howBtn;$("icHow").hidden=standalone;
  $("icNow").textContent=t.now;$("icNow").hidden=!deferred||standalone;$("isNow").textContent=t.now;$("isNow").hidden=!deferred||instOS!=="android";
  $("isT").textContent=t.sheetT;$("isCopy").textContent=t.copy;$("isUrl").textContent=APPURL;
  [...$("isSeg").children].forEach(b=>b.classList.toggle("on",b.dataset.os===instOS));
  $("isSteps").innerHTML=t[instOS==="ios"?"ios":"and"].map(x=>`<li><span>${x}</span></li>`).join("");
  $("isNote").textContent=t[instOS==="ios"?"iosNote":"andNote"];
- let hide=false;try{hide=localStorage.getItem("kal-inst-hide")==="1"}catch(e){}
- $("instBan").hidden=standalone||hide}
+}
 const openInst=()=>{renderInstall();$("instSheet").classList.add("on")};
-$("ibGo").addEventListener("click",openInst);$("icHow").addEventListener("click",openInst);
-$("ibX").addEventListener("click",()=>{try{localStorage.setItem("kal-inst-hide","1")}catch(e){}$("instBan").hidden=true;toast(S.lang==="ms"?"Boleh lihat semula di tab Lagi":"You can find it again in the More tab")});
+$("icHow").addEventListener("click",openInst);
 $("isSeg").addEventListener("click",e=>{const b=e.target.closest("[data-os]");if(b){instOS=b.dataset.os;renderInstall()}});
 $("isCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(APPURL);toast(IT[S.lang].copied)}catch(e){toast(APPURL)}});
 const doInstall=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;renderInstall()};
