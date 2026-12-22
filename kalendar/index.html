@@ -96,6 +96,12 @@ h2{font-size:20px;margin:0;font-weight:800}
   <div><h1 id="hDate">–</h1><div class="hj"><i>☪︎</i><span id="hHij">–</span></div><p id="hLoc">–</p></div>
   <button class="todayb" id="hToday" type="button">Hari Ini</button>
  </div>
+ <div class="card inst-ban" id="instBan" hidden>
+  <span class="ii" aria-hidden="true">📲</span>
+  <div style="flex:1"><b id="ibT">Pasang sebagai app</b><div class="mute" id="ibS">Buka terus dari skrin utama, macam app biasa.</div></div>
+  <button class="btn p" id="ibGo" type="button">Cara pasang</button>
+  <button class="ibx" id="ibX" type="button" aria-label="Tutup">✕</button>
+ </div>
  <div class="card pray">
   <div class="loc">🕌 <span id="pLoc">–</span></div>
   <div class="sm" id="pDate">–</div>
@@ -259,6 +265,12 @@ details summary{cursor:pointer;font-weight:800;font-size:17px}
 details li{font-size:14px;color:var(--mute);margin-bottom:6px}
 </style>
 <section class="view" id="v-more">
+ <div class="card" id="instCard">
+  <div class="kick" id="icK">Aplikasi</div>
+  <h2 id="icT" style="margin-top:4px">📲 Pasang sebagai app</h2>
+  <p class="mute" id="icS" style="margin:8px 0 12px">–</p>
+  <div class="row"><button class="btn p" id="icNow" type="button" hidden>⬇️ Pasang sekarang</button><button class="btn" id="icHow" type="button">Cara pasang (iPhone / Android)</button></div>
+ </div>
  <div class="card" id="setCard">
   <h2 id="setT">Tetapan</h2>
   <div style="height:12px"></div>
@@ -274,7 +286,7 @@ details li{font-size:14px;color:var(--mute);margin-bottom:6px}
    <div class="f"><label for="hOff" id="lbHOff">Laras tarikh Hijrah</label><select id="hOff"><option value="-2">−2 hari</option><option value="-1">−1 hari</option><option value="0">0</option><option value="1">+1 hari</option></select></div>
   </div>
   <span class="mute" id="remNote">–</span>
-  <div id="installBox" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><button class="btn p" id="installBtn" type="button" hidden>📲 Pasang ke skrin utama</button><p class="mute" id="iosTip" hidden style="margin:0">📲 iPhone: tekan butang Kongsi (⬆︎) di Safari, kemudian pilih "Tambah ke Skrin Utama".</p></div>
+
  </div>
  <div class="card" id="qiblaCard">
   <div class="kick" id="qK">Arah Kiblat</div>
@@ -327,6 +339,18 @@ details li{font-size:14px;color:var(--mute);margin-bottom:6px}
 .chk{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14.5px;min-height:44px;margin-bottom:8px}
 .chk input{width:22px;height:22px}
 .acts{display:flex;gap:10px;justify-content:flex-end}
+.inst-ban{display:flex;align-items:center;gap:12px;padding:14px;border:2px dashed var(--navy2)}
+.inst-ban .ii{font-size:28px}
+.inst-ban b{display:block;font-size:16px}
+.inst-ban .btn{flex:none;white-space:nowrap}
+.ibx{width:36px;height:44px;border:0;background:none;color:var(--mute);font-size:16px;flex:none}
+@media(max-width:420px){.inst-ban{flex-wrap:wrap}.inst-ban>div{flex-basis:60%}}
+.steps{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;gap:10px}
+.steps li{counter-increment:st;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;background:var(--chip);border-radius:14px;padding:12px}
+.steps li::before{content:counter(st);width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
+.steps b{font-weight:800}
+.steps .k{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1px 7px;font-weight:800;white-space:nowrap}
+.steps .k svg{width:16px;height:16px}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;z-index:40;max-width:90vw;box-shadow:0 10px 30px #0005;opacity:0;visibility:hidden;transition:opacity .25s}
 #toast.on{opacity:1;visibility:visible}
 </style>
@@ -341,6 +365,16 @@ details li{font-size:14px;color:var(--mute);margin-bottom:6px}
  </div>
 </nav>
 
+<div class="sheet" id="instSheet" role="dialog" aria-modal="true" aria-labelledby="isT">
+ <div class="panel">
+  <div class="ph"><h2 id="isT">Cara pasang sebagai app</h2><button class="x" type="button" data-close>✕</button></div>
+  <div class="seg" id="isSeg" style="margin-bottom:14px"><button type="button" data-os="ios" class="on">🍎 iPhone / iPad</button><button type="button" data-os="android">🤖 Android</button></div>
+  <ol class="steps" id="isSteps"></ol>
+  <div class="note" id="isNote" style="margin-top:12px"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="isCopy" type="button">🔗 Salin pautan</button><button class="btn p" id="isNow" type="button" hidden>⬇️ Pasang sekarang</button></div>
+  <p class="mute" id="isUrl" style="margin:10px 0 0;font-size:13px;word-break:break-all"></p>
+ </div>
+</div>
 <div class="sheet" id="srSheet" role="dialog" aria-modal="true" aria-label="Cari">
  <div class="panel">
   <div class="ph"><h2 id="srT">Cari</h2><button class="x" type="button" data-close>✕</button></div>
@@ -741,7 +775,7 @@ function go(tab){V.tab=tab;document.querySelectorAll(".view").forEach(v=>v.class
  ({home:renderHome,cal:()=>{renderCal();renderDay()},agenda:renderAgenda,ph:renderPH,school:renderSchool,more:()=>{renderKhutbah();renderQibla()}})[tab]();scrollTo({top:0});loadApi()}
 function openDate(k){V.sel=parse(k);V.view="m";V.cur=new Date(V.sel.getFullYear(),V.sel.getMonth(),1);go("cal")}
 function renderHome(){renderTop();renderPray();renderSummary();renderMini();renderVerse()}
-function renderAll(){applyText();renderHome();if(V.tab!=="home")go(V.tab)}
+function renderAll(){applyText();renderHome();try{renderInstall()}catch(e){}if(V.tab!=="home")go(V.tab)}
 async function loadApi(){const ds=[today(),V.sel,V.cur];for(const d of ds)await apiMonth(S.zone,d.getFullYear(),d.getMonth()+1);renderPray();if(V.tab==="cal")renderDay()}
 function applyTheme(){const r=document.documentElement;if(S.theme==="auto"){if(r.dataset.mine){r.removeAttribute("data-theme");delete r.dataset.mine}}else{r.dataset.theme=S.theme;r.dataset.mine=1}}
 
@@ -820,12 +854,64 @@ function tick(){if(V.tab==="home")renderPray();const now=new Date(),mn=now.getHo
 if(!STATES[S.state])S.state="NSN";
 fillStates();fillZones();$("langSel").value=S.lang;$("theme").value=S.theme;$("remOff").value=S.rem;$("hOff").value=S.hOff;
 applyTheme();applyText();renderHome();loadApi();setInterval(tick,1000);loadExt();
+// ---- Tutorial pasang sebagai app ----
+const SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+const DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const IT={ms:{banT:"Pasang sebagai app",banS:"Buka terus dari skrin utama, macam app biasa.",how:"Cara pasang",cardK:"Aplikasi",cardT:"📲 Pasang sebagai app",cardS:"Letak ikon Kalendar Malaysia di skrin utama telefon. Buka sekali tekan, skrin penuh tanpa bar pelayar, dan masih boleh dibuka tanpa internet.",cardDone:"✓ Kalendar Malaysia sudah dipasang di peranti ini. Terima kasih!",howBtn:"Cara pasang (iPhone / Android)",now:"⬇️ Pasang sekarang",sheetT:"Cara pasang sebagai app",copy:"🔗 Salin pautan",copied:"Pautan disalin",
+ ios:[`Buka <b>faridmdtaib.github.io/kalendar</b> di <b>Safari</b>. (Jika anda sedang dalam WhatsApp, Facebook atau Chrome, salin pautan dan buka di Safari.)`,
+  `Tekan butang <span class="k">${SHARE} Kongsi</span> di bawah skrin. Di iPad, butang ini di bahagian atas.`,
+  `Skrol ke bawah dan pilih <span class="k">${PLUS} Tambah ke Skrin Utama</span>. Jika tiada, tekan <b>Sunting Tindakan</b> di bahagian paling bawah untuk menambahnya.`,
+  `Jika ada pilihan <b>Buka sebagai Apl Web</b>, pastikan ia hidup. Kemudian tekan <b>Tambah</b> di sudut atas kanan.`,
+  `Ikon <b>Kalendar MY</b> akan muncul di skrin utama. Mulai sekarang, buka dari ikon itu.`],
+ iosNote:"🔔 Untuk peringatan waktu solat di iPhone, buka app dari ikon skrin utama dahulu, kemudian hidupkan Peringatan solat dalam Lagi → Tetapan dan benarkan notifikasi.",
+ and:[`Buka <b>faridmdtaib.github.io/kalendar</b> di <b>Google Chrome</b>.`,
+  `Jika keluar mesej <b>"Pasang app"</b> atau butang <b>Pasang sekarang</b> di bawah, tekan sahaja dan terus ke langkah 4.`,
+  `Jika tiada, tekan <span class="k">${DOTS} menu</span> di sudut atas kanan, kemudian pilih <b>Pasang apl</b> atau <b>Tambah ke skrin utama</b>.`,
+  `Tekan <b>Pasang</b> untuk sahkan.`,
+  `Ikon <b>Kalendar MY</b> akan muncul di skrin utama dan dalam senarai app.`],
+ andNote:"📱 Samsung Internet: tekan menu ☰ di bawah → Tambah halaman ke → Skrin utama. 🔔 Hidupkan Peringatan solat dalam Lagi → Tetapan dan benarkan notifikasi."},
+en:{banT:"Install as an app",banS:"Open it straight from your home screen, like a regular app.",how:"How to install",cardK:"App",cardT:"📲 Install as an app",cardS:"Put the Kalendar Malaysia icon on your phone's home screen. One tap to open, full screen with no browser bar, and it still opens offline.",cardDone:"✓ Kalendar Malaysia is installed on this device. Thank you!",howBtn:"How to install (iPhone / Android)",now:"⬇️ Install now",sheetT:"How to install as an app",copy:"🔗 Copy link",copied:"Link copied",
+ ios:[`Open <b>faridmdtaib.github.io/kalendar</b> in <b>Safari</b>. (If you are inside WhatsApp, Facebook or Chrome, copy the link and open it in Safari.)`,
+  `Tap the <span class="k">${SHARE} Share</span> button at the bottom of the screen. On iPad it is at the top.`,
+  `Scroll down and choose <span class="k">${PLUS} Add to Home Screen</span>. If it is missing, tap <b>Edit Actions</b> at the very bottom to add it.`,
+  `If you see <b>Open as Web App</b>, make sure it is on. Then tap <b>Add</b> at the top right.`,
+  `The <b>Kalendar MY</b> icon appears on your home screen. From now on, open it from that icon.`],
+ iosNote:"🔔 For prayer reminders on iPhone, open the app from the home-screen icon first, then turn on Prayer reminders in More → Settings and allow notifications.",
+ and:[`Open <b>faridmdtaib.github.io/kalendar</b> in <b>Google Chrome</b>.`,
+  `If an <b>"Install app"</b> message or the <b>Install now</b> button appears below, just tap it and skip to step 4.`,
+  `Otherwise tap the <span class="k">${DOTS} menu</span> at the top right, then choose <b>Install app</b> or <b>Add to Home screen</b>.`,
+  `Tap <b>Install</b> to confirm.`,
+  `The <b>Kalendar MY</b> icon appears on your home screen and in your app list.`],
+ andNote:"📱 Samsung Internet: tap the ☰ menu at the bottom → Add page to → Home screen. 🔔 Turn on Prayer reminders in More → Settings and allow notifications."}};
+const APPURL="https://faridmdtaib.github.io/kalendar/";
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let instOS=isIOS?"ios":"android",deferred=null;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function renderInstall(){const t=IT[S.lang];
+ $("ibT").textContent=t.banT;$("ibS").textContent=t.banS;$("ibGo").textContent=t.how;
+ $("icK").textContent=t.cardK;$("icT").textContent=t.cardT;$("icS").textContent=standalone?t.cardDone:t.cardS;$("icHow").textContent=t.howBtn;$("icHow").hidden=standalone;
+ $("icNow").textContent=t.now;$("icNow").hidden=!deferred||standalone;$("isNow").textContent=t.now;$("isNow").hidden=!deferred||instOS!=="android";
+ $("isT").textContent=t.sheetT;$("isCopy").textContent=t.copy;$("isUrl").textContent=APPURL;
+ [...$("isSeg").children].forEach(b=>b.classList.toggle("on",b.dataset.os===instOS));
+ $("isSteps").innerHTML=t[instOS==="ios"?"ios":"and"].map(x=>`<li><span>${x}</span></li>`).join("");
+ $("isNote").textContent=t[instOS==="ios"?"iosNote":"andNote"];
+ let hide=false;try{hide=localStorage.getItem("kal-inst-hide")==="1"}catch(e){}
+ $("instBan").hidden=standalone||hide}
+const openInst=()=>{renderInstall();$("instSheet").classList.add("on")};
+$("ibGo").addEventListener("click",openInst);$("icHow").addEventListener("click",openInst);
+$("ibX").addEventListener("click",()=>{try{localStorage.setItem("kal-inst-hide","1")}catch(e){}$("instBan").hidden=true;toast(S.lang==="ms"?"Boleh lihat semula di tab Lagi":"You can find it again in the More tab")});
+$("isSeg").addEventListener("click",e=>{const b=e.target.closest("[data-os]");if(b){instOS=b.dataset.os;renderInstall()}});
+$("isCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(APPURL);toast(IT[S.lang].copied)}catch(e){toast(APPURL)}});
+const doInstall=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;renderInstall()};
+$("icNow").addEventListener("click",doInstall);$("isNow").addEventListener("click",doInstall);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;renderInstall()});
+addEventListener("appinstalled",()=>{deferred=null;try{localStorage.setItem("kal-inst-hide","1")}catch(e){}renderInstall()});
+renderInstall();
+
 // PWA: boleh dipasang & dibuka tanpa internet (hanya bila di-host, bukan dalam pratonton)
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
-let deferred=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone){$("installBox").hidden=false;$("installBtn").hidden=false}});
-if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("installBox").hidden=false;$("iosTip").hidden=false}
-$("installBtn").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$("installBtn").hidden=true});
+
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#evForm input,#evForm textarea').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
