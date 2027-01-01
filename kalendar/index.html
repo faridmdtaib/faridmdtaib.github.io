@@ -130,6 +130,9 @@ h2{font-size:20px;margin:0;font-weight:800}
 .dc.sel:not(.td){box-shadow:inset 0 0 0 2.5px var(--mute)}
 .ds{background:#e8a90c}.dh{background:#e5484d}
 @media(max-width:420px){.dc{min-height:68px;padding:5px 4px 13px}.dc .n{font-size:17px}.dc .lb{font-size:9px}.dc .ic{font-size:12px}}
+.wa{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+.wa img{width:110px;aspect-ratio:9/16;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:var(--chip)}
+.wab{background:#25d366;border-color:#25d366;color:#05361c}
 .verse{background:linear-gradient(145deg,#0b3a5c,#12307c);color:#fff;border:0}
 .verse .ar{font:700 26px/1.9 "Amiri",serif;direction:rtl;text-align:right;margin:8px 0 4px}
 .verse .tr{font-weight:600;line-height:1.6}
@@ -146,6 +149,18 @@ h2{font-size:20px;margin:0;font-weight:800}
   <div class="ar" id="vA" lang="ar">–</div>
   <div class="tr" id="vT">–</div>
   <span class="rf" id="vR">–</span>
+ </div>
+ <div class="card" id="waCard" hidden>
+  <div class="wa">
+   <img id="waImg" alt="Pratonton tazkirah harian" loading="lazy">
+   <div style="min-width:0">
+    <div class="kick" id="waK">Status WhatsApp</div>
+    <h2 id="waT" style="margin-top:4px">Tazkirah harian</h2>
+    <div class="mute" id="waS">–</div>
+    <div class="row" style="margin-top:12px"><button class="btn wab" id="waShare" type="button">Kongsi ke WhatsApp</button><a class="btn" id="waDl" href="status/tazkirah.mp4" download="tazkirah-harian.mp4" style="display:inline-flex;align-items:center;text-decoration:none">⬇️ Video</a></div>
+    <div class="mute" id="waNote" style="font-size:12.5px;margin-top:8px"></div>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -551,8 +566,8 @@ const extSchYears=()=>new Set(EXT.sch&&EXT.sch.years?Object.keys(EXT.sch.years):
 const allSch=()=>{const ey=extSchYears();const r=SCH.filter(x=>!ey.has(x[0].slice(0,4)));if(EXT.sch&&EXT.sch.years)for(const y in EXT.sch.years)r.push(...EXT.sch.years[y].rows);return r};
 const KH=()=>EXT.kh&&EXT.kh.title?EXT.kh:KHUTBAH;
 async function loadExt(){const get=async f=>{try{const r=await fetch(f,{cache:"no-cache"});return r.ok?await r.json():null}catch(e){return null}};
- const[hol,sch,kh,taz]=await Promise.all(["holidays.json","school.json","khutbah.json","tazkirah.json"].map(get));
- EXT={hol,sch,kh,taz};
+ const[hol,sch,kh,taz,wa]=await Promise.all(["holidays.json","school.json","khutbah.json","tazkirah.json","status/status.json"].map(get));
+ EXT={hol,sch,kh,taz,wa};
  const ys=[...extHolYears()].map(Number).sort();if(ys.length){const a=ys[0]+"-01-01",b=ys[ys.length-1]+"-12-31";if(a<DFROM)DFROM=a;if(b>DTO)DTO=b}
  clearCache();renderAll()}
 
@@ -768,7 +783,21 @@ async function startCompass(){const t=T();try{if(typeof DeviceOrientationEvent==
 function go(tab){V.tab=tab;document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+tab));[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  ({home:renderHome,cal:()=>{renderCal();renderDay()},agenda:renderAgenda,ph:renderPH,school:renderSchool,more:()=>{renderKhutbah();renderQibla()}})[tab]();scrollTo({top:0});loadApi()}
 function openDate(k){V.sel=parse(k);V.view="m";V.cur=new Date(V.sel.getFullYear(),V.sel.getMonth(),1);go("cal")}
-function renderHome(){renderTop();renderPray();renderSummary();renderMini();renderVerse()}
+function renderWA(){const w=EXT.wa;if(!w||!w.date){$("waCard").hidden=true;return}
+ const ms=S.lang==="ms",d=parse(w.date),v="?v="+encodeURIComponent(w.generated||w.date);
+ $("waCard").hidden=false;$("waImg").src="status/tazkirah.png"+v;$("waDl").href="status/tazkirah.mp4"+v;
+ $("waK").textContent=ms?"Status WhatsApp":"WhatsApp Status";$("waT").textContent=ms?"Tazkirah harian":"Daily reflection";
+ $("waS").textContent=`Surah ${w.surah} · ${w.ref} · ${fmtS(d)}`+(w.seconds?` · ${Math.round(w.seconds)}s`:"");
+ $("waShare").textContent=ms?"📲 Kongsi ke WhatsApp":"📲 Share to WhatsApp";$("waNote").textContent=ms?"Video dengan bacaan ayat (Mishary Alafasy). Pilih WhatsApp → Status Saya.":"Video with the verse recited (Mishary Alafasy). Choose WhatsApp → My Status."}
+async function shareWA(){const ms=S.lang==="ms",w=EXT.wa;if(!w)return;const url=$("waDl").href;
+ $("waShare").disabled=true;$("waShare").textContent=ms?"Menyediakan…":"Preparing…";
+ try{const b=await (await fetch(url)).blob();const f=new File([b],"tazkirah-harian.mp4",{type:"video/mp4"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:`Surah ${w.surah} ${w.ref}`})}
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="tazkirah-harian.mp4";a.click();toast(ms?"Video dimuat turun. Kongsi dari Galeri/Fail ke WhatsApp.":"Video downloaded. Share it from Gallery/Files to WhatsApp.")}
+ }catch(e){if(e&&e.name!=="AbortError")toast(ms?"Tak dapat kongsi. Cuba butang Video.":"Could not share. Try the Video button.")}
+ $("waShare").disabled=false;renderWA()}
+$("waShare").addEventListener("click",shareWA);
+function renderHome(){renderTop();renderPray();renderSummary();renderMini();renderVerse();renderWA()}
 function renderAll(){applyText();renderHome();try{renderInstall()}catch(e){}if(V.tab!=="home")go(V.tab)}
 async function loadApi(){const ds=[today(),V.sel,V.cur];for(const d of ds)await apiMonth(S.zone,d.getFullYear(),d.getMonth()+1);renderPray();if(V.tab==="cal")renderDay()}
 function applyTheme(){const r=document.documentElement;if(S.theme==="auto"){if(r.dataset.mine){r.removeAttribute("data-theme");delete r.dataset.mine}}else{r.dataset.theme=S.theme;r.dataset.mine=1}}
