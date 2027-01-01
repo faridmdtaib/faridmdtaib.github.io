@@ -477,7 +477,7 @@ def wrap(d, text, f, maxw, rtl=False):
     words, lines, cur = [], [], ""
     for wd in text.split():  # tanda waqaf (ۚ ۖ ۗ ...) kekal bersama perkataan sebelumnya
         if words and all(ch in MARKS for ch in wd):
-            words[-1] += " " + wd
+            words[-1] += wd
         else:
             words.append(wd)
     kw = dict(direction="rtl", language="ar") if rtl else {}
