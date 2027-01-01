@@ -42,7 +42,7 @@ jobs:
         run: python .github/scripts/kalendar_update.py
       - name: Jana video status WhatsApp
         continue-on-error: true
-        run: python .github/scripts/status_video.py
+        run: python .github/scripts/status_video.py ${{ github.event.inputs.force == 'true' && '--force' || '' }}
       - name: Simpan perubahan
         run: |
           git config user.name "kalendar-bot"

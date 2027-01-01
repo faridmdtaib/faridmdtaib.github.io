@@ -470,8 +470,16 @@ def font(name, size, bold=True):
     return f
 
 
+MARKS = set(chr(c) for c in range(0x06D6, 0x06EE)) | {"\u06DD", "\u06DE", "\u06E9"}
+
+
 def wrap(d, text, f, maxw, rtl=False):
-    words, lines, cur = text.split(), [], ""
+    words, lines, cur = [], [], ""
+    for wd in text.split():  # tanda waqaf (ۚ ۖ ۗ ...) kekal bersama perkataan sebelumnya
+        if words and all(ch in MARKS for ch in wd):
+            words[-1] += " " + wd
+        else:
+            words.append(wd)
     kw = dict(direction="rtl", language="ar") if rtl else {}
     for wd in words:
         t = (cur + " " + wd).strip()
@@ -519,7 +527,8 @@ def render(info, date, path):
     top, bottom = ay + art.size[1] + 50, H - 190
     fa, la, sa = fit(d, info["ar"], "ar", W - 140, 330, [76, 68, 60, 54, 48, 42, 38], 1.75, rtl=True)
     har = len(la) * int(sa * 1.75)
-    fm, lm, sm = fit(d, "“" + info["ms"] + "”", "la", W - 150, bottom - top - har - 140, [44, 40, 37, 34, 31, 28, 26, 24], 1.45, bold=False)
+    ms = info["ms"].strip().strip('"“”\'').strip()
+    fm, lm, sm = fit(d, "“" + ms + "”", "la", W - 150, bottom - top - har - 140, [44, 40, 37, 34, 31, 28, 26, 24], 1.45, bold=False)
     hms = len(lm) * int(sm * 1.45)
     total = har + 24 + hms + 36 + 66
     y = top + max(0, (bottom - top - total) // 2)
@@ -591,11 +600,12 @@ def main():
     ap.add_argument("--ref", help="paksa ayat tertentu (ujian)")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--date")
+    ap.add_argument("--force", action="store_true", help="jana semula walaupun sudah ada untuk hari ini")
     a = ap.parse_args()
     date = dt.date.fromisoformat(a.date) if a.date else dt.datetime.now(MYT).date()
     os.makedirs(a.out, exist_ok=True)
     meta_path = os.path.join(a.out, "status.json")
-    if not a.ref:
+    if not a.ref and not a.force:
         try:
             if json.load(open(meta_path)).get("date") == date.isoformat():
                 print("Status hari ini sudah dijana")
